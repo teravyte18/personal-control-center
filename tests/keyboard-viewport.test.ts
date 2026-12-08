@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { measureKeyboard } from "../src/lib/keyboard-viewport.ts";
 
-test("phone keyboard hides navigation only while editing and restores it after dismissal", () => {
+test("keyboard geometry detects software-keyboard resizing only while editing", () => {
   const baseline = { width: 390, height: 844 };
   const keyboard = { width: 390, height: 480, scale: 1 };
   assert.equal(measureKeyboard(baseline, keyboard, true).visible, true);

@@ -19,10 +19,14 @@ function readSnapshot(): ThemeId {
 function applyTheme(theme: ThemeId) {
   document.documentElement.dataset.theme = theme;
   const themeColor = getThemeDefinition(theme).themeColor;
-  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", themeColor);
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content", themeColor));
 }
 
 function subscribe(onStoreChange: () => void) {
+  applyTheme(readSnapshot());
+  // Next may replace viewport metadata during navigation or streaming.
+  const observer = new MutationObserver(() => applyTheme(normalizeTheme(document.documentElement.dataset.theme)));
+  observer.observe(document.head, { childList: true, subtree: true });
   const handleStorage = (event: StorageEvent) => {
     if (event.key !== THEME_STORAGE_KEY) return;
     applyTheme(readSnapshot());
@@ -33,6 +37,7 @@ function subscribe(onStoreChange: () => void) {
   window.addEventListener("storage", handleStorage);
   window.addEventListener(CHANGE_EVENT, handleLocalChange);
   return () => {
+    observer.disconnect();
     window.removeEventListener("storage", handleStorage);
     window.removeEventListener(CHANGE_EVENT, handleLocalChange);
   };

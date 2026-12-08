@@ -64,3 +64,21 @@ browser checks passed: growing editor, debounced persistence, legacy long entry,
 empty-section suppression, sticky toggle, keyboard focus and no horizontal
 overflow. Screenshots remain outside Git. Priority persistence and explicit sort
 also passed browser checks. Next: floating dock and theme/safe-area behavior.
+
+## PWA/navigation checkpoint
+
+The phone dock floats above a separate theme-background safe area, retains the
+four configured pins and permanent Capture, and keeps All Spaces in the header.
+It stays visible during editing; visualViewport geometry raises it above an
+overlaid keyboard, while resizes-content browsers position it in the resized
+viewport. Main content keeps bottom clearance. Desktop navigation stays intact.
+The saved page theme updates viewport metadata at hydration and stays synchronized
+when Next replaces metadata. The manifest keeps a neutral installation/launch
+fallback because the theme preference is per device, not a server account value.
+
+Lint/TypeScript and 18 targeted theme/navigation/keyboard/offline checks pass.
+Browser checks pass for saved dark theme metadata, one theme-color meta, floating
+dock bounds, editing visibility, All Spaces, and desktop rail. Desktop viewport
+simulation does not validate Android system bars, gesture insets or the actual
+software keyboard. Those need an installed-app real-device check. Android Share
+is deferred rather than expanding the authenticated capture/PWA boundary here.

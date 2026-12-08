@@ -173,6 +173,8 @@ They do not change routes, information hierarchy, touch targets, or workflows. D
 
 The current game artwork is packaged as one small sprite, with the Pokémon symbol rendered as a crisp vector. Advanced art-direction effects remain later optional work.
 
+The phone dock remains visible during editing and uses visualViewport geometry when the software keyboard overlays the layout viewport. Page viewport metadata follows the device-selected theme; manifest colors remain the neutral installation/launch fallback. Actual Android system-bar behavior requires installed-device verification.
+
 ## PWA, offline, and notification strategy
 
 Delivered layers are:

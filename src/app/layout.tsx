@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { AppFrame } from "@/components/app-frame";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
-import { themeIds } from "@/lib/theme";
+import { themeIds, getThemeDefinition } from "@/lib/theme";
 import "./globals.css";
 import "./semantic-status.css";
 import "./focus-atlas.css";
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#f8fafc",
+  themeColor: getThemeDefinition("default").themeColor,
 };
 
 const themeBootScript = `(() => {

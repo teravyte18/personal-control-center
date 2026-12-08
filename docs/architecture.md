@@ -140,8 +140,8 @@ Navigation is driven by `src/lib/navigation.ts` rather than page-specific hard-c
 
 - one permanent central Capture action;
 - four configurable pinned destinations;
-- a PCC/Account header and fixed bottom dock with safe-area clearance;
-- a visible All Spaces text link beneath the dock pins;
+- a PCC/Account header and floating bottom dock with separate safe-area background;
+- a visible All Spaces link in the phone header;
 - an All Spaces directory for every available working module, account access, mobile-pin configuration, and future destinations.
 
 The default phone pins are Projects, Tasks, Week (destination ID `rhythm`, route `/rhythm`), and Review. Other available pinnable destinations can replace them through All Spaces. Saved pin configuration remains per browser/device.
@@ -201,7 +201,7 @@ Domain logic in `src/domain/` is plain TypeScript and is independent of React an
 
 - identity, title, description, kind, area, status, and timestamps;
 - prior status metadata for correct reopen and archive restoration;
-- an optional task check-in date;
+- an optional task check-in date and unset-by-default High/Medium/Low priority;
 - a project-action timeline for projects;
 - completion metadata used by Weekly Review and history.
 
@@ -209,7 +209,7 @@ Status transitions, completion, archival, task-date rules, review periods, and s
 
 ### Project actions
 
-Projects preserve a sequence of action points and may contain several independently open actions. Each action may be dated or undated. Completed and rescheduled actions retain dates, notes, and history.
+Projects preserve a sequence of action points and may contain several independently open actions. Each action may be dated or undated and may have optional High/Medium/Low priority. Priority does not imply a date or weekly selection. Completed and rescheduled actions retain dates, notes, and history.
 
 A project with no open actions becomes Waiting. Adding an action reactivates it. Project completion is a separate explicit action with required takeaways; completing one action never completes the project implicitly.
 

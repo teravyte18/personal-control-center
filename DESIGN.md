@@ -197,6 +197,13 @@ Private cover artwork is content, not decoration. Portrait covers preserve (2:3)
 
 ### Editors / Dialogs
 
+Tasks and project actions use an in-flow note-like editor with one editable
+heading, notes, a compact wrapping property row and explicit Save changes.
+Heading/notes borders appear on hover or focus; property controls stay visible.
+Project detail is a normal shell page so the rail remains usable; its action list
+sits beside the selected editor on desktop and stacks on phone, with Done collapsed.
+The remaining overlay editors follow the dialog rules below.
+
 Editors occupy the available working area and keep Cancel / Save in the fixed lower action bar, including safe-area clearance. On wider screens overlays begin after the rail. Existing dialog focus handling makes background branches inert, cycles Tab within visible controls and restores focus to the launcher. Preserve role, accessible naming, modal state, Escape handling and body scroll locking where the editor implements them. Do not replace these behaviors with a purely visual overlay.
 
 ### Loading / Connection States

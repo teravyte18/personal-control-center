@@ -105,7 +105,7 @@ A book appears in generated Review context when its optional start or finish dat
 
 ## Regression checklist
 
-1. Open Library and confirm My library is the default and contains only Owned books.
+1. Open Library and confirm My library is the default and contains Owned and Borrowed books, including a borrowed record with no reading stage. Search for that record. Confirm Owned excludes it and Wishlist stays separate.
 2. Confirm rated Owned books sort highest to lowest, followed by unrated books in title order.
 3. Confirm Wishlist books appear only in the explicit Wishlist view and do not leak into reading-state views.
 4. Create an Owned + Unread + Up next book and confirm it appears in the expected generated views without duplicates.

@@ -102,3 +102,15 @@ Lint, TypeScript, 18 Library/Media tests and desktop/phone fictional browser che
 pass, including list/grid persistence across tabs and S2/E3 resume text. The full
 domain suite currently passes all 261 tests, including the AI-off regressions.
 Next: listening-led Music, then final full validation and draft PR.
+
+
+## Music checkpoint
+
+Listening leads with the last 30 days and a deterministic Rediscover list (five
+qualified listens, no recorded listen for 180 days). Existing History, Archive,
+sync and Surprise me remain intact. The new read-only endpoint rejects anonymous
+requests with 401 and uses authenticated user scope for events and metadata joins.
+Lint/TypeScript and 11 targeted Music tests pass. Fictional network fixtures pass
+desktop/phone listening, Rediscover, Spotify links, empty/error/retry and archive
+navigation checks. Real database query/isolation coverage is added to Compose CI;
+it is not established by the browser mock. Next: final full checks and CI.

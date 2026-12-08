@@ -53,8 +53,8 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
   const [sort, setSort] = useState("added");
   const [showFullHistory, setShowFullHistory] = useState(false);
   // Keep the list stable as fields change; priority ordering is explicitly selected.
-  const initialOrder = useRef(getOpenProjectActions(project).map(action => action.id));
-  const stableOrder = [...initialOrder.current, ...project.actions.map(action => action.id).filter(id => !initialOrder.current.includes(id))];
+  const [initialOrder] = useState(() => getOpenProjectActions(project).map(action => action.id));
+  const stableOrder = [...initialOrder, ...project.actions.map(action => action.id).filter(id => !initialOrder.includes(id))];
   const nextId = stableOrder.find(id => project.actions.some(action => action.id === id && !action.completedAt));
   const openActions = project.actions.filter(action => !action.completedAt).sort((a,b) => sort === "priority" ? compareWorkPriority(a,b) || stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id) : stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id));
   const completingAction = openActions.find((action) => action.id === completingActionId);

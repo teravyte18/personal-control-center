@@ -25,21 +25,23 @@ export default function InboxPage() {
     <section className="mx-auto max-w-3xl">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-3xl font-semibold tracking-tight">Inbox</h2>
-        <span className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 shadow-sm">{inbox.length}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-slate-600">{inbox.length} waiting</span>
+          <Link href="/" className="pcc-control">Capture</Link>
+        </div>
       </div>
 
       {inbox.length === 0 ? (
         <div className="mt-8 rounded-[2rem] border border-dashed border-slate-300 bg-white p-8 text-center">
           <h3 className="text-lg font-semibold">Inbox clear.</h3>
           <p className="mt-2 text-sm leading-6 text-slate-500">New captures will wait here until you organise them.</p>
-          <Link href="/" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white">Capture something</Link>
         </div>
       ) : null}
 
-      <div className="pcc-task-layout" data-detail-open={Boolean(selectedId)}>
+      {selected ? <div className="pcc-task-layout" data-detail-open={selected?.id === selectedId}>
         <div className="pcc-task-list">{inbox.map(item => <button key={item.id} className="pcc-record w-full" onClick={() => setSelectedId(item.id)}><p className="pcc-record-title">{item.title}</p><p className="pcc-record-meta">Captured {new Date(item.createdAt).toLocaleDateString()}</p></button>)}</div>
-        <div className="pcc-task-detail"><button className="pcc-task-back pcc-control mb-4" onClick={() => setSelectedId("")}>Back to Inbox</button>{selected ? <InboxItem key={selected.id} item={selected} /> : null}</div>
-      </div>
+        <div className="pcc-task-detail"><button className="pcc-task-back pcc-control mb-4" onClick={() => setSelectedId("")}>Back to Inbox</button><InboxItem key={selected.id} item={selected} /></div>
+      </div> : null}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import { AuthenticationRequiredError, resolveRequestUser } from "@/server/request-user";
 import { requireSameOrigin, AssistantAccessError } from "@/domain/assistant-access";
 import { createPlannerRequest, listPlannerRequests, cancelPlannerRequest, PlannerRequestInputError } from "@/server/planner-requests";
@@ -11,12 +12,14 @@ function failure(e:unknown) {
   return Response.json({error:code===401?"Authentication required.":code===403?"Request origin denied.":code===400?e instanceof Error?e.message:"Invalid request.":"Planner queue unavailable."},{status:code,headers});
 }
 export async function GET(request:Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try{
     const user=await resolveRequestUser(request);
     return Response.json({requests:await listPlannerRequests(user.id)},{headers});
   }catch(e){return failure(e);}
 }
 export async function POST(request:Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try{
     const user=await resolveRequestUser(request);
     requireSameOrigin(request,process.env.PCC_PUBLIC_URL);
@@ -31,6 +34,7 @@ export async function POST(request:Request) {
   }catch(e){return failure(e);}
 }
 export async function DELETE(request:Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try{
     const user=await resolveRequestUser(request);
     requireSameOrigin(request,process.env.PCC_PUBLIC_URL);

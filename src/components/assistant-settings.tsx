@@ -3,9 +3,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { assistantDomains, planningDomains, type AssistantDomain } from "@/domain/assistant-access";
 
+type ConnectionList = { grants: Grant[]; creationEnabled: boolean };
+
 type Grant = { id: string; label: string; domains: AssistantDomain[]; plannerWrite?: boolean; expiresAt: string; revokedAt: string | null; lastUsedAt: string | null };
 
 export function AssistantSettings() {
+  const [creationEnabled, setCreationEnabled] = useState(false);
   const [grants, setGrants] = useState<Grant[]>([]);
   const [domains, setDomains] = useState<AssistantDomain[]>(["library", ...planningDomains]);
   const [label, setLabel] = useState("Personal assistant");
@@ -20,14 +23,14 @@ export function AssistantSettings() {
   async function refresh() {
     const response = await fetch("/api/assistant-grants", { cache: "no-store" });
     if (!response.ok) throw new Error("Could not load assistant connections.");
-    const body = await response.json() as { grants: Grant[] };
+    const body = await response.json() as ConnectionList;
     setGrants(body.grants);
   }
   useEffect(() => {
     let active = true;
     void fetch("/api/assistant-grants", { cache: "no-store" })
-      .then(async (response) => { if (!response.ok) throw new Error(); return await response.json() as { grants: Grant[] }; })
-      .then((body) => { if (active) setGrants(body.grants); })
+      .then(async (response) => { if (!response.ok) throw new Error(); return await response.json() as ConnectionList; })
+      .then((body) => { if (active) { setGrants(body.grants); setCreationEnabled(body.creationEnabled); } })
       .catch(() => { if (active) setError("Could not load assistant connections."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -64,11 +67,12 @@ export function AssistantSettings() {
     finally { setBusy(false); }
   }
   return <div className="space-y-4 p-4">
-    <p className="text-sm text-slate-500">Read-only access by default; optional planner-only session writes. Keychain is never included. Your assistant’s model provider may receive the records it retrieves.</p>
+    {creationEnabled ? <p className="text-sm text-slate-500">Read-only access by default; optional planner-only session writes. Keychain is never included. Your assistant’s model provider may receive the records it retrieves.</p> : null}
+    {!loading && !error && !creationEnabled ? <p className="text-sm text-slate-500">Assistant access is paused. You can still revoke existing connections.</p> : null}
     {loading ? <p role="status">Loading connections…</p> : null}
     {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
     {notice ? <p role="status" className="text-sm">{notice}</p> : null}
-    <form onSubmit={create} className="space-y-3">
+    {creationEnabled ? <form onSubmit={create} className="space-y-3">
       <label className="block text-sm">Connection name<input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={80} required className="input mt-1 block w-full" /></label>
       <fieldset><legend className="text-sm font-medium">Allowed spaces</legend><div className="grid grid-cols-2 gap-2 mt-2">
         {assistantDomains.map((domain) => <label key={domain} className="flex items-center gap-2 min-h-11 text-sm capitalize"><input type="checkbox" checked={domains.includes(domain)} onChange={() => toggle(domain)} />{domain === "rhythm" ? "Weekly Rhythm" : domain}</label>)}
@@ -85,7 +89,7 @@ export function AssistantSettings() {
       </label>
       <label className="block text-sm">Expires after<select value={days} onChange={(event) => setDays(Number(event.target.value))} className="input ml-2"><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select></label>
       <button type="submit" disabled={busy || loading || !domains.length || (plannerWrite && planningDomains.some(domain=>!domains.includes(domain)))} className="rounded-xl bg-slate-950 px-4 py-3 text-sm text-white disabled:opacity-50">{plannerWrite ? "Create planner connection" : "Create read-only connection"}</button>
-    </form>
+    </form> : null}
     {token ? <div className="space-y-2 rounded-xl border p-3">
       <p className="text-sm">Save this token now; it will not be shown again. Use a trusted secret-entry field, not an assistant chat message.</p>
       <input type="password" readOnly value={token} aria-label="New assistant connection token" autoComplete="off" className="input w-full" />

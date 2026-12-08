@@ -118,6 +118,7 @@ jobs:
       PCC_BACKUP_INTERVAL_HOURS: 24
       PCC_BACKUP_RETENTION_DAYS: 14
       PCC_R2_ENABLED: 0
+      PCC_AI_ENABLED: 1
       PCC_ALLOW_INSECURE_USER_HEADER: 1
       PCC_REVIEW_PUSH_WORKER_TOKEN: ci-review-push-worker-token
       PCC_SPOTIFY_WORKER_TOKEN: ci-spotify-worker-token

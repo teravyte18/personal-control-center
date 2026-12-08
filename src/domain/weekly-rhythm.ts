@@ -61,6 +61,7 @@ export type ResolvedWeeklyFocus = WeeklyFocus & {
   title: string;
   context: string;
   active: boolean;
+  targetDate: string;
 };
 
 type RecordLike = Record<string, unknown>;
@@ -366,6 +367,7 @@ export function resolveWeeklyFocus(items: readonly Item[], focus: WeeklyFocus): 
       ...focus,
       title: item.title,
       context: "Task",
+      targetDate: item.checkInDate ?? "",
       active: item.kind === "task" && !["completed", "archived"].includes(item.status),
     };
   }
@@ -376,6 +378,7 @@ export function resolveWeeklyFocus(items: readonly Item[], focus: WeeklyFocus): 
     ...focus,
     title: action.title,
     context: item.title,
+    targetDate: action.targetDate,
     active: item.kind === "project" && !["completed", "archived"].includes(item.status) && !action.completedAt,
   };
 }

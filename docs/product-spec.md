@@ -1,5 +1,9 @@
 # Personal System Specification
 
+## Current planning flow
+
+Home leads with text-only Quick Capture and a direct link to Inbox. Inbox lets captures wait until they become a task, project, note, thought, or archived item. Week selects references to existing work and preserves source dates. Google Calendar owns time blocks and commitments. Review stays available throughout the review period, and its History links to retained rhythm completions. Agenda and Markets are omitted from everyday navigation. Notes, Thoughts, Expenses, Keychain, Library, and Music remain available.
+
 > Current status (2026-10-30): Focus + Atlas #102 and polish #103/#105 are merged into `main`. Trial/merge-pending passages below describe the earlier trial and are historical; use current `main` and the delivery rules in `AGENTS.md` for new work. The read-only assistant connection is documented in [assistant-connection.md](assistant-connection.md).
 
 ## Problem

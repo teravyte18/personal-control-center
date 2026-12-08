@@ -15,9 +15,9 @@ import {
 const mobileSlotLabels = ["Left 1", "Left 2", "Right 1", "Right 2"] as const;
 
 const destinationGroups = [
-  { label: "Plan", ids: ["projects", "tasks", "rhythm", "review", "agenda", "inbox"] },
+  { label: "Plan", ids: ["inbox", "projects", "tasks", "rhythm", "review"] },
   { label: "Keep", ids: ["thoughts", "notes", "library", "food"] },
-  { label: "Explore & manage", ids: ["rem", "expenses", "music", "markets", "keychain", "accomplishments", "archive", "context"] },
+  { label: "Explore & manage", ids: ["expenses", "music", "keychain", "accomplishments", "archive"] },
 ] as const;
 
 function availableDestination(id: string) {
@@ -118,7 +118,7 @@ function DestinationCard({ destination }: { destination: Destination }) {
       className="pcc-record pcc-space-link"
     >
       <span className="pcc-space-icon"><Icon name={destination.icon} /></span>
-      <span>{destination.id === "rhythm" ? "Week" : destination.id === "context" ? "Context Inspector" : destination.label}</span>
+      <span>{destination.label}</span>
     </Link>
   );
 }

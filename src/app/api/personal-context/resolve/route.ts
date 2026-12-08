@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import { parseResolvedContextParams, resolvePersonalContext } from "@/domain/resolved-context";
 import { RetrievalSearchInputError } from "@/domain/retrieval-search";
 import { loadPersonalDataState } from "@/server/personal-data-store";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try {
     const user = await resolveRequestUser(request);
     const options = parseResolvedContextParams(new URL(request.url).searchParams);

@@ -53,7 +53,7 @@ export default function ThoughtsPage() {
       {thoughts.length === 0 ? <p className="mt-8 text-sm text-slate-500">No saved thoughts yet.</p> : null}
 
       <div className="pcc-task-layout" data-detail-open={Boolean(selectedId)}>
-        <div className="pcc-task-list">{thoughts.map(item => <button key={item.id} className="pcc-record w-full" onClick={() => {setSelectedId(item.id);cancelEdit();}}><p className="pcc-record-title line-clamp-2">{item.title}</p><p className="pcc-record-meta">{new Date(item.createdAt).toLocaleDateString()}</p></button>)}</div>
+        <div className="pcc-task-list">{thoughts.map(item => <button key={item.id} className="pcc-record w-full" onClick={() => {setSelectedId(item.id);cancelEdit();}}><p className="pcc-record-title line-clamp-2 [overflow-wrap:anywhere]">{item.title}</p><p className="pcc-record-meta">{new Date(item.createdAt).toLocaleDateString()}</p></button>)}</div>
         <div className="pcc-task-detail"><button className="pcc-task-back pcc-control mb-4" onClick={() => setSelectedId("")}>Back to thoughts</button>
         {selected ? [selected].map((item) => (
           <article key={item.id}>
@@ -67,7 +67,7 @@ export default function ThoughtsPage() {
               </form>
             ) : (
               <>
-                <p className="whitespace-pre-wrap text-base font-medium leading-7 text-slate-800">{item.title}</p>
+                <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-base font-medium leading-7 text-slate-800">{item.title}</p>
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5">
                   <time dateTime={item.createdAt} className="text-xs text-slate-400">
                     {new Date(item.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}

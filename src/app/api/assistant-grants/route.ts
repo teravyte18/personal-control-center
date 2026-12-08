@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import { requireAuthenticatedUser, AuthenticationRequiredError } from "@/server/auth";
 import { createAssistantGrant, listAssistantGrants, revokeAssistantGrant } from "@/server/assistant-grants";
 import { AssistantAccessError, AssistantInputError, readAssistantJson, recordInput, requireSameOrigin } from "@/domain/assistant-access";
@@ -14,10 +15,11 @@ function failure(error: unknown) {
 export async function GET(request: Request) {
   try {
     const user = await requireAuthenticatedUser(request);
-    return Response.json({ grants: await listAssistantGrants(user.id) }, { headers });
+    return Response.json({ grants: await listAssistantGrants(user.id), creationEnabled: pccAiEnabled() }, { headers });
   } catch (error) { return failure(error); }
 }
 export async function POST(request: Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try {
     const user = await requireAuthenticatedUser(request);
     requireSameOrigin(request, process.env.PCC_PUBLIC_URL);

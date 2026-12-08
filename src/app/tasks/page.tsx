@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
+import { WorkQuickAdd } from "@/components/work-quick-add";
+import { WorkEditor } from "@/components/work-editor";
 import { focusMatches, getRhythmPeriod } from "@/domain/weekly-rhythm";
 import { useSourceRecord } from "@/hooks/use-source-record";
 import {
@@ -18,90 +20,21 @@ export default function TasksPage() {
   const { items, addItem, updateItem, toggleCompleted } = usePersonalData();
   const { weeklyFocuses, addWeeklyFocus, removeWeeklyFocus } = useRhythmData();
   const rhythmPeriod = useMemo(() => getRhythmPeriod(), []);
-  const [creating, setCreating] = useState(false);
   const [view, setView] = useState<"open" | "completed">("open");
   const sourceId = useSourceRecord("task");
   const [selectedOverride, setSelectedId] = useState<string | null>(null);
   const selectedId = selectedOverride ?? sourceId;
-  const [title, setTitle] = useState("");
-  const [notes, setNotes] = useState("");
-  const [checkInDate, setCheckInDate] = useState("");
-  const [area, setArea] = useState<AreaId>("uncategorized");
-
   const tasks = useMemo(() => items.filter(item => view === "open" ? isOpenTask(item) : item.kind === "task" && item.status === "completed").sort(compareTasks), [items, view]);
   const selected = tasks.find(task => task.id === selectedId) ?? tasks[0];
-
-  function resetForm() {
-    setTitle("");
-    setNotes("");
-    setCheckInDate("");
-    setArea("uncategorized");
-  }
-
-  function createTask(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const task = addItem(title, {
-      description: notes,
-      kind: "task",
-      status: "active",
-      area,
-    });
-    if (!task) return;
-    if (checkInDate) updateItem(task.id, { checkInDate });
-    resetForm();
-    setCreating(false);
-  }
-
-  function cancelCreation() {
-    resetForm();
-    setCreating(false);
-  }
 
   return (
     <section>
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-3xl font-semibold tracking-tight">Tasks</h2>
-        {!creating ? (
-          <button type="button" onClick={() => setCreating(true)} className="min-h-11 shrink-0 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white active:scale-[0.99]">
-            New task
-          </button>
-        ) : null}
       </div>
       <div className="pcc-view-controls"><button className={`pcc-control ${view === "open" ? "is-selected" : ""}`} aria-pressed={view === "open"} onClick={() => {setView("open");setSelectedId("");}}>Open</button><button className={`pcc-control ${view === "completed" ? "is-selected" : ""}`} aria-pressed={view === "completed"} onClick={() => {setView("completed");setSelectedId("");}}>Completed</button></div>
 
-      {creating ? (
-        <form onSubmit={createTask} className="mt-6 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-lg font-semibold">New task</h3>
-            <button type="button" onClick={cancelCreation} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-slate-500 hover:bg-slate-100">
-              Cancel
-            </button>
-          </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="sm:col-span-2 text-sm font-medium text-slate-700">
-              Title
-              <input className="input mt-2" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="One concrete thing to do" autoFocus required />
-            </label>
-            <label className="sm:col-span-2 text-sm font-medium text-slate-700">
-              Notes
-              <textarea className="input mt-2 min-h-24 resize-y" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional context, links, or details…" />
-            </label>
-            <label className="text-sm font-medium text-slate-700">
-              Check-in date
-              <input type="date" className="input mt-2" value={checkInDate} onChange={(event) => setCheckInDate(event.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-slate-700">
-              Area
-              <select className="input mt-2" value={area} onChange={(event) => setArea(event.target.value as AreaId)}>
-                {Object.entries(areaLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-          </div>
-          <button type="submit" className="mt-5 min-h-12 w-full rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white active:scale-[0.99] sm:w-auto">
-            Add task
-          </button>
-        </form>
-      ) : null}
+      <WorkQuickAdd label="Add a task" onAdd={title => Boolean(addItem(title, { kind: "task", status: "active", area: "uncategorized" }))} />
 
       {tasks.length === 0 ? (
         <div className="mt-6 rounded-[2rem] border border-dashed border-slate-300 bg-white p-8 text-center">
@@ -115,7 +48,7 @@ export default function TasksPage() {
                 <input type="checkbox" className="pcc-task-check" checked={task.status === "completed"} aria-label={`${task.status === "completed" ? "Reopen" : "Complete"} ${task.title}`} onChange={() => { toggleCompleted(task.id); setSelectedId(""); }} />
                 <button className="pcc-record w-full" onClick={() => setSelectedId(task.id)} aria-label={`Edit ${task.title}`} aria-controls="task-details">
                   <p className="pcc-record-title">{task.title}</p>
-                  <p className="pcc-record-meta">{areaLabels[task.area]} · <span className={isTaskOverdue(task) ? "pcc-overdue" : ""}>{task.checkInDate ? `${isTaskOverdue(task) ? "Overdue · " : isTaskDueToday(task) ? "Today · " : ""}${formatDate(task.checkInDate)}` : "No date"}</span></p>
+                  <p className="pcc-record-meta">{task.area !== "uncategorized" ? areaLabels[task.area] : ""}{task.area !== "uncategorized" && task.checkInDate ? " · " : ""}<span className={isTaskOverdue(task) ? "pcc-overdue" : ""}>{task.checkInDate ? `${isTaskOverdue(task) ? "Overdue · " : isTaskDueToday(task) ? "Today · " : ""}${formatDate(task.checkInDate)}` : ""}</span></p>
                 </button>
               </div>
             ))}
@@ -156,85 +89,20 @@ function TaskCard({
   onComplete: () => void;
   onToggleWeeklyFocus: (focusId?: string) => void;
 }) {
-  const overdue = isTaskOverdue(task);
-  const dueToday = isTaskDueToday(task);
-  const border = overdue
-    ? "border-slate-200 border-l-4 border-l-rose-500 bg-white"
-    : dueToday
-      ? "border-slate-200 border-l-4 border-l-amber-400 bg-white"
-      : "border-slate-200 bg-white";
-
-  return (
-    <details open className={`group rounded-2xl border shadow-sm ${border}`}>
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-3 py-2.5 sm:px-4">
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-slate-900">{task.title}</p>
-          <p className={`mt-1 text-xs ${overdue ? "font-semibold text-rose-700" : dueToday ? "font-semibold text-amber-700" : "text-slate-500"}`}>
-            {task.checkInDate
-              ? overdue
-                ? `Overdue since ${formatDate(task.checkInDate)}`
-                : dueToday
-                  ? "Due today"
-                  : `Check in ${formatDate(task.checkInDate)}`
-              : "No check-in date"}
-          </p>
-        </div>
-        <span className="text-xl text-slate-400 transition group-open:rotate-45" aria-hidden="true">＋</span>
-      </summary>
-
-      <div className="border-t border-slate-200/70 px-3 pb-4 pt-3 sm:px-4">
-        <p className="pcc-record-meta mb-4">Text changes save when you leave the field. Dates and area save immediately.</p>
-        <label className="block text-sm font-medium text-slate-700">
-          Title
-          <input className="input mt-2" defaultValue={task.title} onBlur={(event) => {
-            if (event.target.value.trim()) onUpdate({ title: event.target.value });
-          }} />
-        </label>
-        <label className="mt-4 block text-sm font-medium text-slate-700">
-          Notes
-          <textarea className="input mt-2 min-h-24 resize-y" defaultValue={task.description} onBlur={(event) => onUpdate({ description: event.target.value })} placeholder="Optional context…" />
-        </label>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="text-sm font-medium text-slate-700">
-            Check-in date
-            <input type="date" className="input mt-2" value={task.checkInDate ?? ""} onChange={(event) => onUpdate({ checkInDate: event.target.value })} />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
-            Area
-            <select className="input mt-2" value={task.area} onChange={(event) => onUpdate({ area: event.target.value as AreaId })}>
-              {Object.entries(areaLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onToggleWeeklyFocus(weeklyFocusId)}
-            className={`min-h-11 rounded-xl border px-4 text-sm font-semibold ${weeklyFocusId ? "border-slate-300 bg-slate-100 text-slate-700" : "border-slate-200 bg-white text-slate-700"}`}
-          >
-            {weeklyFocusId ? "Remove from this week" : "Add to this week"}
-          </button>
-          <button type="button" onClick={onComplete} className="min-h-11 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white">
-            {task.status === "completed" ? "Reopen task" : "Complete task"}
-          </button>
-        </div>
-      </div>
-    </details>
-  );
+  return <div className="pcc-panel">
+    <WorkEditor title={task.title} notes={task.description} onSave={(title, description, form) => onUpdate({ title, description, checkInDate: String(form.get("date") ?? ""), area: form.get("area") as AreaId })}>
+      <label>Check-in<input name="date" type="date" className="input" defaultValue={task.checkInDate ?? ""} /></label>
+      <label>Area<select name="area" className="input" defaultValue={task.area}>{Object.entries(areaLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+    </WorkEditor>
+    <div className="mt-5 flex flex-wrap gap-2">
+      <button type="button" className="pcc-control" onClick={() => onToggleWeeklyFocus(weeklyFocusId)}>{weeklyFocusId ? "Remove from this week" : "Add to this week"}</button>
+      <button type="button" className="pcc-control" onClick={onComplete}>{task.status === "completed" ? "Reopen task" : "Complete task"}</button>
+    </div>
+  </div>;
 }
 
 function compareTasks(a: Item, b: Item) {
-  const aOverdue = isTaskOverdue(a);
-  const bOverdue = isTaskOverdue(b);
-  if (aOverdue !== bOverdue) return aOverdue ? -1 : 1;
-  const aDue = isTaskDueToday(a);
-  const bDue = isTaskDueToday(b);
-  if (aDue !== bDue) return aDue ? -1 : 1;
-  const aDate = a.checkInDate ?? "";
-  const bDate = b.checkInDate ?? "";
-  if (aDate && bDate) return aDate.localeCompare(bDate);
-  if (aDate !== bDate) return aDate ? -1 : 1;
-  return Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
+  return Date.parse(b.createdAt) - Date.parse(a.createdAt);
 }
 
 function formatDate(value: string) {

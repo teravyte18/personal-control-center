@@ -22,13 +22,14 @@ export default function ProjectsPage() {
   const sourceId = useSourceRecord("project");
   const sourceActionId = useSourceRecord("action");
   const sourceComplete = useSourceRecord("complete") === "1";
-  const sourceKey = JSON.stringify([sourceId, sourceActionId, sourceComplete]);
-  const [detailOverride, setDetailOverride] = useState<{ sourceKey: string; id: string; actionId: string } | null>(null);
-  const manualDetail = detailOverride?.sourceKey === sourceKey ? detailOverride : null;
-  const detailId = manualDetail ? manualDetail.id : sourceId;
-  const detailActionId = manualDetail ? manualDetail.actionId : sourceActionId;
+  const detailId = sourceId;
+  const detailActionId = sourceActionId;
   function setDetailId(id: string, actionId = "") {
-    setDetailOverride({ sourceKey, id, actionId });
+    const query = new URLSearchParams();
+    if (id) query.set("project", id);
+    if (actionId) query.set("action", actionId);
+    window.history.pushState(null, "", `/projects${query.size ? `?${query}` : ""}`);
+    window.dispatchEvent(new PopStateEvent("popstate"));
   }
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
@@ -62,6 +63,8 @@ export default function ProjectsPage() {
     targetDate ? `${targetDate < localDateOnly() ? "Overdue since" : "Check-in"} ${formatDateOnly(targetDate)}` : "No check-in date",
     weeklyFocuses.some(focus => focus.weekStart === period.start && focusMatches(focus, "project-action", projectId, actionId)) ? "Selected for Week" : "",
   ].filter(Boolean).join(" · ");
+
+  if (detail) return <ProjectDetail key={detail.id} project={detail} initialActionId={detailActionId} completeAction={sourceComplete} onClose={() => setDetailId("")} />;
 
   return (
     <section>
@@ -104,7 +107,6 @@ export default function ProjectsPage() {
         {!visible.length ? <p className="pcc-empty">No projects match this view. Change the view or create a project.</p> : null}
         <button className="pcc-control mt-4" aria-pressed={view === "all"} onClick={() => setView("all")}>All open projects</button>
       </div>
-      {detail ? <ProjectDetail key={`${detail.id}:${detailActionId}:${!manualDetail && sourceComplete}`} project={detail} initialActionId={detailActionId} completeAction={!manualDetail && sourceComplete} onClose={() => setDetailId("")} /> : null}
     </section>
   );
 }

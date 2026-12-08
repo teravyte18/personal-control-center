@@ -10,6 +10,7 @@ export function WorkEditor({ title, notes, children, onSave }: {
   const [text, setText] = useState(notes);
   const [submitted, setSubmitted] = useState(false);
   const { syncing, syncError, dataMode } = useDataConnection();
+  const localDevelopment = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_PCC_LOCAL_DEV_MODE === "1";
   return <form className="pcc-work-editor" onChange={() => setSubmitted(false)} onSubmit={event => {
     event.preventDefault();
     if (!heading.trim()) return;
@@ -20,7 +21,7 @@ export function WorkEditor({ title, notes, children, onSave }: {
     <label><span className="sr-only">Notes</span><textarea className="input pcc-work-notes" aria-label="Notes" placeholder="Add notes…" value={text} onChange={event => setText(event.target.value)} /></label>
     <div className="pcc-work-properties">{children}</div>
     <div className="mt-4 flex items-center gap-3"><button className="pcc-control theme-home-button" type="submit">Save changes</button>
-      <p className="pcc-record-meta" role="status">{syncError ? "Save failed. Check the connection message." : syncing ? "Saving…" : submitted ? dataMode === "server" ? "Saved." : "Saved on this browser." : ""}</p>
+      <p className="pcc-record-meta" role="status">{syncError && !localDevelopment ? "Save failed. Check the connection message." : syncing ? "Saving…" : submitted ? dataMode === "server" ? "Saved." : "Saved on this browser." : ""}</p>
     </div>
   </form>;
 }

@@ -1,3 +1,4 @@
+import { normalizeWorkPriority, type WorkPriority } from "./work-priority.ts";
 export const itemStatuses = [
   "inbox",
   "active",
@@ -30,6 +31,7 @@ export type ProjectActionReschedule = {
 export type ProjectAction = {
   id: string;
   title: string;
+  priority?: WorkPriority;
   targetDate: string;
   details?: string;
   openedAt: string;
@@ -42,6 +44,7 @@ export type ProjectAction = {
 export type ProjectActionUpdates = Pick<ProjectAction, "title" | "targetDate"> & {
   details?: string;
   rescheduleNote?: string;
+  priority?: WorkPriority;
 };
 
 export type Item = {
@@ -53,6 +56,7 @@ export type Item = {
   status: ItemStatus;
   area: AreaId;
   checkInDate?: string;
+  priority?: WorkPriority;
   projectTakeaways?: string;
   createdAt: string;
   updatedAt: string;
@@ -185,6 +189,7 @@ function normalizeProjectAction(value: unknown, fallbackTimestamp: string): Proj
     id: value.id,
     title,
     targetDate,
+    priority: normalizeWorkPriority(value.priority),
     details: details || undefined,
     openedAt,
     updatedAt: validDateOrFallback(value.updatedAt, openedAt),
@@ -247,6 +252,7 @@ export function normalizeItem(value: unknown, fallbackNow = new Date()): Item | 
     kind,
     status,
     area: isAreaId(value.area) ? value.area : "uncategorized",
+    priority: kind === "task" ? normalizeWorkPriority(value.priority) : undefined,
     checkInDate: validDateOnlyOrEmpty(value.checkInDate) || undefined,
     projectTakeaways: projectTakeaways || undefined,
     createdAt,
@@ -341,6 +347,7 @@ export function updateItemFields(
   return {
     ...item,
     ...updates,
+    priority: "priority" in updates ? normalizeWorkPriority(updates.priority) : item.priority,
     checkInDate: "checkInDate" in updates ? validDateOnlyOrEmpty(updates.checkInDate) || undefined : item.checkInDate,
     projectTakeaways: "projectTakeaways" in updates
       ? updates.projectTakeaways?.trim() || undefined
@@ -519,7 +526,8 @@ export function updateProjectAction(
   const actions = item.actions.map((action) => {
     if (action.id !== actionId || action.completedAt) return action;
     const details = updates.details === undefined ? action.details ?? "" : updates.details.trim();
-    if (action.title === title && action.targetDate === targetDate && (action.details ?? "") === details) return action;
+    const priority = "priority" in updates ? normalizeWorkPriority(updates.priority) : action.priority;
+    if (action.title === title && action.targetDate === targetDate && (action.details ?? "") === details && action.priority === priority) return action;
     changed = true;
     const dateChanged = action.targetDate !== targetDate;
     const note = updates.rescheduleNote?.trim();
@@ -528,6 +536,7 @@ export function updateProjectAction(
       title,
       targetDate,
       details: details || undefined,
+      priority,
       updatedAt: timestamp,
       reschedules: dateChanged
         ? [

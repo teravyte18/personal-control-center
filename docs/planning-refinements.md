@@ -31,3 +31,20 @@ Next slices, in order: project action split pane and optional task/action
 priority; freeform Weekly Review and History; floating mobile dock and Android
 theme/safe-area behavior; borrowed shelf fix and shared Library controls;
 listening-led Music. No installed Android device verification has been performed.
+
+## Tasks and Projects layout/priority
+
+Shared-interaction browser checks passed at 1280px and 390px, including Enter,
+explicit save, row selection, separate completion controls, mouse/keyboard rail
+navigation, and Back from another space into a project. Fictional screenshots
+are retained outside Git. A local-only feedback bug was corrected: an expected
+initial server-unavailable error in browser-only mode no longer masks local save
+success. Production failures still show as failures.
+
+Project detail now uses the width for the list and selected editor, stacked on
+phone. Done starts collapsed. Waiting remains a project state; no per-action
+Waiting workflow was invented. Default action order stays stable while editing;
+explicit priority sort may change placement. Existing Next ordering seeds the
+list on opening. Optional High/Medium/Low priority is validated in snapshot and
+mutation boundaries, clears explicitly, and does not add dates or Week focus.
+Existing records normalize to unset. Targeted domain regressions pass.

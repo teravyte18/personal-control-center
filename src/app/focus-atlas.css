@@ -441,3 +441,19 @@ input, textarea { caret-color: var(--theme-accent); }
 .pcc-work-properties { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--pcc-muted); }
 .pcc-work-properties > label { flex: 1 1 140px; }
 .pcc-project-workspace { min-width: 0; }
+
+.pcc-sort { display: flex; align-items: center; gap: 8px; max-width: 260px; margin-top: 16px; font-size: 12px; color: var(--pcc-muted); }
+.pcc-priority { display: inline-block; font-size: 11px; line-height: 20px; padding: 0 6px; border: 1px solid var(--pcc-line); border-radius: 6px; color: var(--pcc-muted); vertical-align: middle; }
+.pcc-project-actions-list, .pcc-project-selected { min-width: 0; }
+.pcc-project-actions-list .pcc-task-row { background: var(--theme-surface); border: 1px solid var(--pcc-divider); border-radius: 12px; }
+.pcc-project-actions-list [data-selected-action="true"] .pcc-task-row { border-color: var(--foreground); }
+.pcc-project-actions-list .pcc-task-row > .pcc-control { padding-inline: 8px; font-size: 12px; }
+.pcc-project-actions-grid { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1000px) {
+ .pcc-project-actions-grid { grid-template-columns: minmax(0,1fr) minmax(300px,1fr); }
+ .pcc-project-selected { position: sticky; top: 24px; }
+}
+.pcc-main .input.pcc-work-heading { border-color: transparent; background: transparent; font-size: 24px; padding-inline: 4px; }
+.pcc-main .input.pcc-work-notes { border-color: transparent; background: transparent; min-height: 220px; padding-inline: 4px; }
+.pcc-main .input:is(.pcc-work-heading,.pcc-work-notes):hover { border-color: var(--pcc-line); }
+.pcc-main .input:is(.pcc-work-heading,.pcc-work-notes):focus { border-color: var(--theme-accent); }

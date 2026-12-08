@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { compareWorkPriority, type WorkPriority } from "@/domain/work-priority";
+import { PriorityField, PriorityBadge } from "@/components/work-priority";
 import { WorkQuickAdd } from "@/components/work-quick-add";
 import { WorkEditor } from "@/components/work-editor";
 import { focusMatches, getRhythmPeriod } from "@/domain/weekly-rhythm";
@@ -21,10 +23,11 @@ export default function TasksPage() {
   const { weeklyFocuses, addWeeklyFocus, removeWeeklyFocus } = useRhythmData();
   const rhythmPeriod = useMemo(() => getRhythmPeriod(), []);
   const [view, setView] = useState<"open" | "completed">("open");
+  const [sort, setSort] = useState("created");
   const sourceId = useSourceRecord("task");
   const [selectedOverride, setSelectedId] = useState<string | null>(null);
   const selectedId = selectedOverride ?? sourceId;
-  const tasks = useMemo(() => items.filter(item => view === "open" ? isOpenTask(item) : item.kind === "task" && item.status === "completed").sort(compareTasks), [items, view]);
+  const tasks = useMemo(() => items.filter(item => view === "open" ? isOpenTask(item) : item.kind === "task" && item.status === "completed").sort((a,b) => sort === "priority" ? compareWorkPriority(a,b) || compareTasks(a,b) : compareTasks(a,b)), [items, view, sort]);
   const selected = tasks.find(task => task.id === selectedId) ?? tasks[0];
 
   return (
@@ -34,6 +37,7 @@ export default function TasksPage() {
       </div>
       <div className="pcc-view-controls"><button className={`pcc-control ${view === "open" ? "is-selected" : ""}`} aria-pressed={view === "open"} onClick={() => {setView("open");setSelectedId("");}}>Open</button><button className={`pcc-control ${view === "completed" ? "is-selected" : ""}`} aria-pressed={view === "completed"} onClick={() => {setView("completed");setSelectedId("");}}>Completed</button></div>
 
+      <label className="pcc-sort">Sort<select className="input" aria-label="Sort tasks" value={sort} onChange={event => setSort(event.target.value)}><option value="created">Added</option><option value="priority">Priority</option></select></label>
       <WorkQuickAdd label="Add a task" onAdd={title => Boolean(addItem(title, { kind: "task", status: "active", area: "uncategorized" }))} />
 
       {tasks.length === 0 ? (
@@ -47,7 +51,7 @@ export default function TasksPage() {
               <div key={task.id} className="pcc-task-row" role="listitem" data-selected={selected?.id === task.id}>
                 <input type="checkbox" className="pcc-task-check" checked={task.status === "completed"} aria-label={`${task.status === "completed" ? "Reopen" : "Complete"} ${task.title}`} onChange={() => { toggleCompleted(task.id); setSelectedId(""); }} />
                 <button className="pcc-record w-full" onClick={() => setSelectedId(task.id)} aria-label={`Edit ${task.title}`} aria-controls="task-details">
-                  <p className="pcc-record-title">{task.title}</p>
+                  <p className="pcc-record-title">{task.title} <PriorityBadge value={task.priority} /></p>
                   <p className="pcc-record-meta">{task.area !== "uncategorized" ? areaLabels[task.area] : ""}{task.area !== "uncategorized" && task.checkInDate ? " · " : ""}<span className={isTaskOverdue(task) ? "pcc-overdue" : ""}>{task.checkInDate ? `${isTaskOverdue(task) ? "Overdue · " : isTaskDueToday(task) ? "Today · " : ""}${formatDate(task.checkInDate)}` : ""}</span></p>
                 </button>
               </div>
@@ -85,12 +89,13 @@ function TaskCard({
 }: {
   task: Item;
   weeklyFocusId?: string;
-  onUpdate: (updates: Partial<Pick<Item, "title" | "description" | "checkInDate" | "area">>) => void;
+  onUpdate: (updates: Partial<Pick<Item, "title" | "description" | "checkInDate" | "area" | "priority">>) => void;
   onComplete: () => void;
   onToggleWeeklyFocus: (focusId?: string) => void;
 }) {
   return <div className="pcc-panel">
-    <WorkEditor title={task.title} notes={task.description} onSave={(title, description, form) => onUpdate({ title, description, checkInDate: String(form.get("date") ?? ""), area: form.get("area") as AreaId })}>
+    <WorkEditor title={task.title} notes={task.description} onSave={(title, description, form) => onUpdate({ title, description, checkInDate: String(form.get("date") ?? ""), area: form.get("area") as AreaId, priority: form.get("priority") as WorkPriority })}>
+      <PriorityField value={task.priority} />
       <label>Check-in<input name="date" type="date" className="input" defaultValue={task.checkInDate ?? ""} /></label>
       <label>Area<select name="area" className="input" defaultValue={task.area}>{Object.entries(areaLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
     </WorkEditor>

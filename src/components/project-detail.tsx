@@ -48,7 +48,7 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
   const rhythmPeriod = getRhythmPeriod();
   const [editingProject, setEditingProject] = useState(false);
   const [completingActionId, setCompletingActionId] = useState<string | null>(() => completeAction && getOpenProjectActions(project).some(action => action.id === initialActionId) ? initialActionId : null);
-  const [editingActionId, setEditingActionId] = useState<string | null>(initialActionId || getOpenProjectActions(project)[0]?.id || null);
+  const [editingActionId, setEditingActionId] = useState<string | null>(completeAction ? null : initialActionId || getOpenProjectActions(project)[0]?.id || null);
   const [completingProject, setCompletingProject] = useState(false);
   const [sort, setSort] = useState("added");
   const [showFullHistory, setShowFullHistory] = useState(false);
@@ -56,11 +56,25 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
   const [initialOrder] = useState(() => getOpenProjectActions(project).map(action => action.id));
   const stableOrder = [...initialOrder, ...project.actions.map(action => action.id).filter(id => !initialOrder.includes(id))];
   const nextId = stableOrder.find(id => project.actions.some(action => action.id === id && !action.completedAt));
-  const openActions = project.actions.filter(action => !action.completedAt).sort((a,b) => sort === "priority" ? compareWorkPriority(a,b) || stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id) : stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id));
+  const openActions = project.actions.filter(action => !action.completedAt).sort((a,b) => a.id === nextId ? -1 : b.id === nextId ? 1 : sort === "priority" ? compareWorkPriority(a,b) || stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id) : stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id));
   const completingAction = openActions.find((action) => action.id === completingActionId);
   const editingAction = openActions.find((action) => action.id === editingActionId);
   const statusLabel = projectStatuses.find((option) => option.value === project.status)?.label ?? project.status;
   const readOnly = archived || accomplishment;
+
+  function selectAction(id: string, completing = false) {
+    setEditingActionId(completing ? null : id);
+    setCompletingActionId(completing ? id : null);
+    setCompletingProject(false);
+    if (window.location.pathname === "/projects") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("action", id);
+      if (completing) url.searchParams.set("complete", "1");
+      else url.searchParams.delete("complete");
+      window.history.replaceState(null, "", url);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  }
 
   useEffect(() => {
     if (!initialActionId) return;
@@ -113,7 +127,7 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
             <span className="text-xs text-slate-400">{openActions.length} open</span>
           </div>
 
-          <label className="pcc-sort">Sort<select className="input" aria-label="Sort actions" value={sort} onChange={event => setSort(event.target.value)}><option value="added">Added</option><option value="priority">Priority</option></select></label>
+          <label className="pcc-sort">Sort<select className="input" aria-label="Sort actions" value={sort} onChange={event => setSort(event.target.value)}><option value="added">Added</option><option value="priority">Priority (Later)</option></select></label>
           {openActions.length ? (
             <div className="mt-5 space-y-3">
               {openActions.map((action) => (
@@ -131,8 +145,8 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
                     if (focusId) removeWeeklyFocus(focusId);
                     else addWeeklyFocus("project-action", project.id, action.id);
                   }}
-                  onComplete={() => { setCompletingActionId(action.id); setEditingActionId(null); setCompletingProject(false); }}
-                  onEdit={() => { setEditingActionId(action.id); setCompletingActionId(null); setCompletingProject(false); }}
+                  onComplete={() => selectAction(action.id, true)}
+                  onEdit={() => selectAction(action.id)}
                 />
                 </div>
               ))}

@@ -457,3 +457,11 @@ input, textarea { caret-color: var(--theme-accent); }
 .pcc-main .input.pcc-work-notes { border-color: transparent; background: transparent; min-height: 220px; padding-inline: 4px; }
 .pcc-main .input:is(.pcc-work-heading,.pcc-work-notes):hover { border-color: var(--pcc-line); }
 .pcc-main .input:is(.pcc-work-heading,.pcc-work-notes):focus { border-color: var(--theme-accent); }
+
+.pcc-review-writing { min-height: 360px; resize: none; overflow: hidden; }
+.pcc-review-week-header { position: sticky; top: 0; z-index: 5; background: var(--theme-surface); padding-block: 12px; border-bottom: 1px solid var(--pcc-divider); }
+.pcc-review-week-header > button { flex-shrink: 0; }
+.pcc-review-reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 180ms ease-out; }
+.pcc-review-reveal[data-expanded="true"] { grid-template-rows: 1fr; }
+.pcc-review-reveal-inner { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) { .pcc-review-reveal { transition: none; } }

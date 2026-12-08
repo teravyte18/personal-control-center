@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ReviewHistory } from "@/components/review-history";
 import { ReviewNotificationControl } from "@/components/review-reminder";
@@ -21,7 +21,6 @@ export default function ReviewPage() {
   const [tab, setTab] = useState<Tab>("current");
   const [selectedReview, setSelectedReview] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [reflectionOpen, setReflectionOpen] = useState(false);
   const period = getCurrentReviewPeriod();
   const ready = isReviewDraftForPeriod(draft, period);
   const completed = isReviewCompletedForPeriod(history, period);
@@ -33,20 +32,26 @@ export default function ReviewPage() {
   });
   const location = useDebouncedField(draft.location, (value) => updateDraft("location", value));
   const happened = useDebouncedField(draft.happened, (value) => updateDraft("happened", value));
-  const wentWell = useDebouncedField(draft.wentWell, (value) => updateDraft("wentWell", value));
-  const difficult = useDebouncedField(draft.difficult, (value) => updateDraft("difficult", value));
-  const learned = useDebouncedField(draft.learned, (value) => updateDraft("learned", value));
-  const nextWeek = useDebouncedField(draft.nextWeek, (value) => updateDraft("nextWeek", value));
+
+  const flushReflection = happened.flush;
+  const flushLocation = location.flush;
+  useEffect(() => {
+    const flush = () => { flushReflection(); flushLocation(); };
+    const onVisibility = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      flush();
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [flushReflection, flushLocation]);
 
   function finishReview() {
     if (!ready || completed) return;
     flushSync(() => {
       location.flush();
       happened.flush();
-      wentWell.flush();
-      difficult.flush();
-      learned.flush();
-      nextWeek.flush();
     });
     completeReview();
     setSaved(true);
@@ -86,11 +91,14 @@ export default function ReviewPage() {
             </div>
           ) : (
             <>
-              {!reflectionOpen ? <div className="pcc-review-overview">
-                <div><h3 className="pcc-section-title">What happened this week?</h3><Prompt label="Reflection" value={happened.value} onChange={happened.setValue} onBlur={happened.flush} /><button className="pcc-control theme-home-button mt-3 w-full" onClick={() => setReflectionOpen(true)}>Continue reflection</button></div>
-                <aside><h3 className="pcc-section-title">Reflection prompts</h3>{[["What went well?",wentWell.value],["What felt difficult?",difficult.value],["What did you learn or notice?",learned.value],["What deserves attention next week?",nextWeek.value]].map(([label,value]) => <button key={label} className="pcc-record w-full" onClick={() => setReflectionOpen(true)}><p className="pcc-record-title">{label}</p><p className="pcc-record-meta">{value ? "Draft response saved" : "Not answered yet"}</p></button>)}<button className="pcc-control mt-3 w-full" onClick={() => setReflectionOpen(true)}>Location &amp; private photo</button></aside>
-              </div> : null}
-              <div className={`pcc-recorded-context ${reflectionOpen ? "pcc-review-context-after" : ""}`}>
+              <div className="pcc-review-freeform pcc-panel">
+                <GrowingReflection value={happened.value} onChange={happened.setValue} onBlur={happened.flush} />
+                <p className="pcc-record-meta mt-3" role="status">Draft saves automatically.</p>
+                {[["What went well?",draft.wentWell],["What felt difficult?",draft.difficult],["What did you learn or notice?",draft.learned],["What deserves attention next week?",draft.nextWeek]].some(([,value]) => value.trim()) ? <details className="mt-5"><summary className="pcc-control">Earlier draft sections</summary>{[["What went well?",draft.wentWell],["What felt difficult?",draft.difficult],["What did you learn or notice?",draft.learned],["What deserves attention next week?",draft.nextWeek]].filter(([,value])=>value.trim()).map(([label,value])=><section key={label} className="mt-4"><h3 className="pcc-record-meta">{label}</h3><p className="whitespace-pre-wrap mt-2">{value}</p></section>)}</details> : null}
+                <details className="mt-5"><summary className="pcc-control">Location &amp; private photo</summary><div className="mt-4 grid gap-5 md:grid-cols-2"><Field label="Location"><input aria-label="Review location" className="input" value={location.value} onChange={event => location.setValue(event.target.value)} onBlur={location.flush} /></Field><Field label="Photo"><ReviewPhotoField photoName={draft.photoName} onChange={value => updateDraft("photoName",value)} /></Field></div></details>
+                <button type="button" className="pcc-control theme-home-button mt-5" onClick={finishReview}>Complete review</button>
+              </div>
+              <div className="pcc-recorded-context">
                 <h3 className="pcc-section-title">Recorded context</h3>
                 <TextPanel
                   title={`Needs attention (${context.attention.length})`}
@@ -110,28 +118,7 @@ export default function ReviewPage() {
                 {context.finishedBooks.length ? <TextPanel title={`Books finished (${context.finishedBooks.length})`} entries={context.finishedBooks} /> : null}
               </div>
 
-              {reflectionOpen ? <div className="pcc-review-reflection">
-                <button className="pcc-control mb-4" onClick={() => setReflectionOpen(false)}>Back to overview</button>
-                <div className="grid gap-5 md:grid-cols-2">
-                  <Field label="Where are you doing this review?">
-                    <input aria-label="Where are you doing this review?" className="input" value={location.value} onChange={(event) => location.setValue(event.target.value)} onBlur={location.flush} placeholder="Café, park, library, home…" />
-                  </Field>
-                  <Field label="Photo of the place"><ReviewPhotoField photoName={draft.photoName} onChange={(value) => updateDraft("photoName", value)} /></Field>
-                </div>
-                <div className="mt-7 grid gap-6">
-                  <Prompt label="What happened this week?" value={happened.value} onChange={happened.setValue} onBlur={happened.flush} />
-                  <div className="grid gap-6 md:grid-cols-2">
-                    <Prompt label="What went well?" value={wentWell.value} onChange={wentWell.setValue} onBlur={wentWell.flush} />
-                    <Prompt label="What felt difficult?" value={difficult.value} onChange={difficult.setValue} onBlur={difficult.flush} />
-                  </div>
-                  <Prompt label="What did you learn or notice?" value={learned.value} onChange={learned.setValue} onBlur={learned.flush} />
-                  <Prompt label="What deserves attention next week?" value={nextWeek.value} onChange={nextWeek.setValue} onBlur={nextWeek.flush} />
-                </div>
-                <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-slate-500">Draft text saves automatically.</p>
-                  <button type="button" onClick={finishReview} className="min-h-12 rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white active:scale-[0.99]">Complete review</button>
-                </div>
-              </div> : null}
+
             </>
           )}
           <ReviewNotificationControl />
@@ -166,4 +153,13 @@ function ItemPanel({ title, items }: { title: string; items: Item[] }) {
   return <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h3 className="text-sm font-semibold text-slate-800">{title}</h3><ul className="mt-3 space-y-2">{items.slice(0, 8).map((item) => <li key={item.id} className="text-sm leading-5 text-slate-700"><p className="font-medium">{item.title}</p>{item.kind === "task" && item.checkInDate ? <p className="mt-1 text-xs text-slate-500">Check in {formatDate(item.checkInDate)}</p> : null}</li>)}</ul></section>;
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <div className="text-sm font-medium text-slate-700"><span className="mb-2 block">{label}</span>{children}</div>; }
-function Prompt({ label, value, onChange, onBlur }: { label: string; value: string; onChange: (value: string) => void; onBlur: () => void }) { return <label className="block text-sm font-medium text-slate-700">{label}<textarea className="input mt-2 min-h-28 resize-y" value={value} onChange={(event) => onChange(event.target.value)} onBlur={onBlur} /></label>; }
+function GrowingReflection({ value, onChange, onBlur }: { value: string; onChange: (value: string) => void; onBlur: () => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.max(360, element.scrollHeight)}px`;
+  }, [value]);
+  return <label className="block"><span className="sr-only">Weekly reflection</span><textarea ref={ref} aria-label="Weekly reflection" className="input pcc-review-writing" value={value} onChange={event => onChange(event.target.value)} onBlur={onBlur} placeholder="Write your week…" /></label>;
+}

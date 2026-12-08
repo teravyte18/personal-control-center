@@ -48,3 +48,19 @@ explicit priority sort may change placement. Existing Next ordering seeds the
 list on opening. Optional High/Medium/Low priority is validated in snapshot and
 mutation boundaries, clears explicitly, and does not add dates or Week focus.
 Existing records normalize to unset. Targeted domain regressions pass.
+
+## Review checkpoint
+
+New entries use a large growing autosaving reflection, stored in the existing
+`happened` field; this needs no schema migration. Legacy draft sections are
+retained read-only under Earlier draft sections, and completed entries preserve
+their original text. Location/photo remain optional. Draft writes debounce and
+flush on blur, completion, page hide, visibility changes, and leaving the page.
+History keeps its toggle in a sticky week header, hides empty sections, retains
+focus, and animates the inline reveal with a reduced-motion override.
+
+Lint, TypeScript, 10 targeted Review/Rhythm tests, and fictional 1280px/390px
+browser checks passed: growing editor, debounced persistence, legacy long entry,
+empty-section suppression, sticky toggle, keyboard focus and no horizontal
+overflow. Screenshots remain outside Git. Priority persistence and explicit sort
+also passed browser checks. Next: floating dock and theme/safe-area behavior.

@@ -104,6 +104,8 @@ The first line is the implicit title. Notes autosave, support useful formatting 
 
 ### Review
 
+New Weekly Review entries use one growing autosaving freeform reflection. Older structured draft sections and completed entries remain readable without data conversion. History expands inline, with the toggle in the week header and empty sections hidden.
+
 One top-level section with Current and History views.
 
 The current review is tied to a fixed Saturday-to-Friday period and combines generated context with structured reflection, location, optional private photo, and next-week focus.

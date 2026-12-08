@@ -23,9 +23,8 @@ Capture → Inbox, manual Week selection, and AI off remain required regressions
 Before continuing: rerun browser-only desktop/phone interactions with fictional
 data and capture screenshots. The earlier baseline reproduction confirmed that
 the project modal made the rail inert. Its replacement still needs mouse,
-keyboard and Back verification in this checkout. Recovered code passes lint and 18 targeted domain tests. TypeScript was blocked
-by mismatched borrowed dependencies (including missing libsodium); install from
-package-lock.json and rerun. Full tests/build/Compose checks
+keyboard and Back verification in this checkout. Recovered code passes lint, TypeScript (with locked dependencies), and 18
+targeted domain tests. Full tests/build/Compose checks
 remain required before handoff.
 
 Next slices, in order: project action split pane and optional task/action

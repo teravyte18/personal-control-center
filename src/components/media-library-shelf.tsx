@@ -21,6 +21,7 @@ import {
   type MediaType,
 } from "@/domain/media";
 import { usePersonalData } from "@/lib/personal-data";
+import { useLibraryLayout, LibraryLayoutControl, LibrarySortControl } from "@/components/library-browsing";
 import { LibrarySectionTabs } from "@/components/library-section-tabs";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { PrivateArtwork } from "@/components/private-artwork";
@@ -39,6 +40,8 @@ export function MediaLibraryShelf({ type }: { type: MediaType }) {
   const { items, addItem, updateItem, deleteItem } = usePersonalData();
   const allMedia = useMemo(() => getMediaItems(items), [items]);
   const media = useMemo(() => allMedia.filter((entry) => entry.details.type === type), [allMedia, type]);
+  const { listView, toggle: toggleLayout } = useLibraryLayout();
+  const [sort, setSort] = useState("shelf");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<ShelfView>(type === "series" ? "watching" : "library");
   const [creating, setCreating] = useState(false);
@@ -49,7 +52,7 @@ export function MediaLibraryShelf({ type }: { type: MediaType }) {
     if (!mediaMatchesQuery(entry, query)) return false;
     if (view === "library") return entry.details.status !== "wishlist";
     return entry.details.status === view;
-  }), [media, query, view]);
+  }).sort((a,b) => sort === "title" ? a.item.title.localeCompare(b.item.title) : sort === "rating" ? (b.details.rating ?? -1) - (a.details.rating ?? -1) : 0), [media, query, view, sort]);
 
   const label = type === "film" ? "Movies" : "Series";
   const singular = type === "film" ? "movie" : "series";
@@ -107,8 +110,8 @@ export function MediaLibraryShelf({ type }: { type: MediaType }) {
       </div>
       <LibrarySectionTabs />
 
-      <div className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
-        <label>
+      <div className="pcc-library-controls">
+        <label className="pcc-library-search">
           <span className="sr-only">Search {label.toLocaleLowerCase()}</span>
           <input
             type="search"
@@ -118,14 +121,18 @@ export function MediaLibraryShelf({ type }: { type: MediaType }) {
             placeholder={`Search ${label.toLocaleLowerCase()}`}
           />
         </label>
-        <label>
+        <label className="pcc-library-shelf">
           <span className="sr-only">{label} view</span>
           <select className="input" value={view} onChange={(event) => setView(event.target.value as ShelfView)}>
             {viewOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
+        <LibraryLayoutControl listView={listView} onToggle={toggleLayout} />
       </div>
 
+      <LibrarySortControl value={sort} onChange={setSort} options={[{value:"shelf",label:"Shelf order"},{value:"title",label:"Title"},{value:"rating",label:"Highest score"}]} />
+
+      <p className="pcc-record-meta mt-3" aria-live="polite">{visibleMedia.length} shown</p>
       {media.length === 0 ? (
         <div className="mt-8 rounded-[2rem] border border-dashed border-slate-300 bg-white p-8 text-center">
           <h3 className="mt-5 text-lg font-semibold">No {label.toLocaleLowerCase()} yet.</h3>
@@ -139,7 +146,7 @@ export function MediaLibraryShelf({ type }: { type: MediaType }) {
         </div>
       ) : (
         <div className="pcc-collection-layout">
-        <div className="pcc-media-grid">
+        <div className={`pcc-media-grid ${listView ? "pcc-media-list" : ""}`}>
           {visibleMedia.map((entry) => (
             <MediaCard key={entry.item.id} media={entry} onOpen={() => setOpenMediaId(entry.item.id)} />
           ))}

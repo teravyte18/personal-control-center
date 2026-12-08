@@ -90,3 +90,15 @@ remains an explicit shelf/filter; Wishlist stays separate. Default sorting keeps
 rated-first behavior for the expanded My library shelf. Eleven Library domain
 tests pass. A borrowed fixture without a reading stage passes default and search
 at 1280px and 390px, while Owned excludes it. Screenshots retained outside Git.
+
+
+## Shared Library checkpoint
+
+Books, Movies and Series now share search/shelf placement, list/grid and sort
+controls. Layout preference carries across tabs on this browser. Progress fields
+remain unchanged. Games is sketched in media-library.md and deferred because its
+progress states do not cleanly reuse film/episode fields. No backfill is required.
+Lint, TypeScript, 18 Library/Media tests and desktop/phone fictional browser checks
+pass, including list/grid persistence across tabs and S2/E3 resume text. The full
+domain suite currently passes all 261 tests, including the AI-off regressions.
+Next: listening-led Music, then final full validation and draft PR.

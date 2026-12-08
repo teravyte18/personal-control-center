@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { ReviewHistory } from "@/components/review-history";
@@ -67,7 +68,10 @@ export default function ReviewPage() {
       </div>
 
       {tab === "history" ? (
-        <div className="mt-7"><ReviewHistory key={selectedReview ?? "history"} history={history} saved={saved} initialExpandedId={selectedReview} /></div>
+        <div className="mt-7">
+          <ReviewHistory key={selectedReview ?? "history"} history={history} saved={saved} initialExpandedId={selectedReview} />
+          {rhythmCompletions.length ? <Link href="/rhythm/history" className="pcc-control mt-4">Rhythm history</Link> : null}
+        </div>
       ) : (
         <div className="mt-7 space-y-5">
           {!loaded || (!ready && !completed) ? (
@@ -78,7 +82,7 @@ export default function ReviewPage() {
               <h3 className="mt-2 text-2xl font-semibold">Your review is saved.</h3>
               <p className="mt-3 text-sm leading-6 text-emerald-800">{completedEntry ? `Completed ${new Date(completedEntry.completedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.` : "The completed review is available in History."}</p>
               <button type="button" className="pcc-control mt-4" onClick={() => { setSelectedReview(completedEntry?.id ?? null); setTab("history"); }}>Read completed review</button>
-              <p className="mt-3 text-sm">The next review opens on Saturday.</p>
+              <p className="mt-3 text-sm">The next review period starts Saturday.</p>
             </div>
           ) : (
             <>

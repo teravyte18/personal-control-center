@@ -32,7 +32,7 @@ export type Destination = {
 };
 
 export const destinations: Destination[] = [
-  { id: "rem", label: "Talk to Rem", href: "/spaces/rem", icon: "rem", description: "Continue a dedicated conversation with Rem.", available: true, pinnable: true },
+  { id: "rem", label: "Talk to Rem", href: "/spaces/rem", icon: "rem", description: "Continue a dedicated conversation with Rem.", available: false, pinnable: true },
   {
     id: "inbox",
     label: "Inbox",
@@ -62,10 +62,10 @@ export const destinations: Destination[] = [
   },
   {
     id: "rhythm",
-    label: "Rhythm",
+    label: "Week",
     href: "/rhythm",
     icon: "habits",
-    description: "Plan the week with flexible focus, recurring intentions, dated work, and fixed commitments.",
+    description: "Choose existing tasks and project actions to focus on this week.",
     available: true,
     pinnable: true,
   },
@@ -75,7 +75,7 @@ export const destinations: Destination[] = [
     href: "/agenda",
     icon: "agenda",
     description: "See Google Calendar events alongside dated Personal Control Center work and create standalone events.",
-    available: true,
+    available: false,
     pinnable: true,
   },
   {
@@ -156,7 +156,7 @@ export const destinations: Destination[] = [
     href: "/markets",
     icon: "markets",
     description: "Keep a lightweight stock and ETF watchlist with current price and daily movement.",
-    available: true,
+    available: false,
     pinnable: true,
   },
   {
@@ -201,7 +201,7 @@ export const destinations: Destination[] = [
     href: "/spaces/context",
     icon: "settings",
     description: "Inspect the bounded cross-space context available to PCC integrations.",
-    available: true,
+    available: false,
     pinnable: false,
   },
   {
@@ -225,7 +225,7 @@ export const defaultDesktopPinnedDestinationIds = [
   "review",
   "library",
   "expenses",
-  "agenda",
+  "inbox",
 ] as const;
 export const primaryDestinations = destinations.filter((destination) => destination.available && destination.pinnable);
 

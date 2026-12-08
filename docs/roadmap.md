@@ -1,5 +1,9 @@
 # Product Roadmap
 
+## Current direction
+
+Recent use takes precedence over the October audit. Inbox is an everyday entry point. Keep Keychain, Library, Music, Expenses and project tracking. Keep Weekly Review, use Week for manual focus, and pause the AI experiments. Next, inspect the shared add and edit interaction for Tasks and project actions.
+
 > Current status (2026-10-30): Focus + Atlas #102 and polish #103/#105 are merged into `main`. Trial/merge-pending passages below describe the earlier trial and are historical; use current `main` and the delivery rules in `AGENTS.md` for new work. The read-only assistant connection is documented in [assistant-connection.md](assistant-connection.md).
 
 This roadmap tracks delivered slices and the current product direction. Sequence matters more than fixed dates, and a structurally obvious feature should not outrank a workflow that is actually useful.

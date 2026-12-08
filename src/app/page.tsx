@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { workHref } from "@/domain/work-links";
-import { UpcomingCommitments } from "@/components/upcoming-commitments";
 import { FormEvent, useMemo, useState, useSyncExternalStore } from "react";
 import { buildHomeNearTermEntries, type HomeNearTermEntry } from "@/domain/home-today";
-import { usePersonalData, useRhythmData } from "@/lib/personal-data";
-import { getRhythmPeriod, getRhythmProgress } from "@/domain/weekly-rhythm";
+import { usePersonalData } from "@/lib/personal-data";
 import { useOfflineCapture } from "@/providers/offline-capture-provider";
 
 const HOME_GREETINGS = [
@@ -52,8 +50,6 @@ function getBrowserHomeGreeting(): HomeGreeting {
 
 export default function CapturePage() {
   const { items } = usePersonalData();
-  const { rhythmTemplates, rhythmCompletions } = useRhythmData();
-  const period = getRhythmPeriod();
   const {
     online,
     pending,
@@ -117,8 +113,8 @@ export default function CapturePage() {
               value={capture}
               onChange={(event) => setCapture(event.target.value)}
               className="input min-h-28 resize-none text-base leading-7 sm:min-h-36"
-              placeholder="A task, project, question, observation…"
-              aria-label="Capture a thought"
+              placeholder="What’s on your mind?"
+              aria-label="Quick capture"
               required
             />
             <button
@@ -126,11 +122,15 @@ export default function CapturePage() {
               disabled={submitting}
               className="mt-3 min-h-11 w-full rounded-2xl bg-slate-950 px-5 font-semibold text-white active:scale-[0.99] disabled:cursor-wait disabled:opacity-60 sm:min-h-12"
             >
-              {submitting ? "Saving…" : online ? "Save to inbox" : "Save on this device"}
+              {submitting ? "Saving…" : online ? "Save to Inbox" : "Save on this device"}
             </button>
           </form>
 
           {notice ? <p className="mt-3 text-sm font-medium text-slate-600" aria-live="polite">{notice}</p> : null}
+
+          <Link href="/inbox" className="pcc-control mt-3 w-full">
+            Open Inbox {inboxCount > 0 ? `(${inboxCount})` : ""}
+          </Link>
 
           {pending.length > 0 ? (
             <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950" aria-live="polite">
@@ -160,15 +160,11 @@ export default function CapturePage() {
               Capture still works offline; other spaces need the server.
             </p>
           ) : null}
-
-          <NearTermPanel entries={todayEntries} />
         </div>
 
-        <aside className="pcc-home-context">
-          <UpcomingCommitments period={period} />
-          <div className="pcc-panel pcc-inbox-summary"><div><h3 className="pcc-section-title">Inbox</h3><p className="pcc-record-meta">{inboxCount ? `${inboxCount} captures to organise` : "Inbox is clear"}</p></div><Link href="/inbox" className="pcc-control">Open Inbox</Link></div>
-          <div className="pcc-panel"><h3 className="pcc-section-title">This week</h3><p className="pcc-record-title">{rhythmTemplates.filter(template => template.state === "active").map(template => `${template.title} ${getRhythmProgress(template.id,rhythmCompletions,period).count} / ${template.targetPerWeek}`).join(" · ") || "No weekly intentions selected."}</p><p className="pcc-record-meta">{formatDate(period.start)}–{formatDate(period.end)} · Saturday–Friday</p><Link href="/rhythm" className="pcc-control mt-3 w-full">Open Week</Link></div>
-        </aside>
+        <div className="pcc-home-context">
+          <NearTermPanel entries={todayEntries} />
+        </div>
       </div>
     </section>
   );
@@ -178,13 +174,13 @@ function NearTermPanel({ entries }: { entries: HomeNearTermEntry[] }) {
   const overdueCount = entries.filter((entry) => entry.state === "overdue").length;
   const todayCount = entries.filter((entry) => entry.state === "today").length;
   const upcomingCount = entries.filter((entry) => entry.state === "upcoming").length;
-  const visible = entries.slice(0, 7);
+  const visible = entries.slice(0, 5);
 
   return (
     <aside className="pcc-home-near pcc-panel">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="pcc-section-title">Near term</h3>
+          <h2 className="pcc-section-title">Needs attention</h2>
         </div>
         {entries.length ? (
           <p className="pt-1 text-right text-xs font-medium text-slate-500">

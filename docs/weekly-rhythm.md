@@ -1,5 +1,9 @@
 # Weekly Rhythm
 
+## Current Week
+
+Week leads with manual focus, followed by other dated work. Google Calendar owns commitments. Routine completions are available from Review History. The sections below document the original Rhythm workflow and its retained model.
+
 ## Status
 
 **Implemented and merged in PR #79; now in real-use evaluation.** The Home near-term card was subsequently extended through the current Saturday–Friday week in PR #83. A broader Agenda/Calendar integration decision is still open in issue #72.

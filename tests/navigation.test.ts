@@ -26,10 +26,10 @@ test("Expenses can be pinned without changing the default quick access", () => {
   assert.deepEqual(normalizeMobilePinnedDestinationIds(null), [...defaultPinnedDestinationIds]);
 });
 
-test("Markets can be pinned without changing the default quick access", () => {
+test("Hidden destinations in saved phone pins fall back to visible ones", () => {
   assert.deepEqual(
     normalizeMobilePinnedDestinationIds(["markets", "inbox", "projects", "review"]),
-    ["markets", "inbox", "projects", "review"],
+    ["inbox", "projects", "review", "tasks"],
   );
   assert.deepEqual(normalizeMobilePinnedDestinationIds(null), [...defaultPinnedDestinationIds]);
 });
@@ -80,12 +80,14 @@ test("desktop quick access preserves custom pins and removes duplicates", () => 
       "projects",
       "projects",
       "markets",
+      "agenda",
+      "rem",
       "notes",
       "library",
       "expenses",
       "review",
       "tasks",
     ]),
-    ["projects", "markets", "notes", "library", "expenses", "review", "tasks"],
+    ["projects", "notes", "library", "expenses", "review", "tasks", "rhythm"],
   );
 });

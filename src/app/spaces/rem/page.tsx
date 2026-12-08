@@ -1,5 +1,15 @@
-import { RemChat } from "@/components/rem-chat";
+import Link from "next/link";
+import { pccAiEnabled } from "@/server/ai-features";
+import TalkToRem from "./screen";
 
-export default function RemPage() {
-  return <section className="pcc-page rem-page"><header className="pcc-page-header"><h1>Talk to Rem</h1></header><RemChat /></section>;
+export const dynamic = "force-dynamic";
+
+export default function Page() {
+  if (pccAiEnabled()) return <TalkToRem />;
+  return (
+    <section className="pcc-page">
+      <h1 className="text-3xl font-semibold">PCC AI is paused</h1>
+      <Link href="/" className="pcc-control mt-4">Back to Home</Link>
+    </section>
+  );
 }

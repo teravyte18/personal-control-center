@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import { listPlannerRequests, PlannerRequestInputError } from "@/server/planner-requests";
 import { AssistantAccessError, AssistantInputError, readAssistantJson, recordInput } from "@/domain/assistant-access";
 import { requireAssistantGrant } from "@/server/assistant-grants";
@@ -26,6 +27,7 @@ async function grantForPlanner(request:Request) {
   return grant;
 }
 export async function GET(request:Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try {
     const grant=await grantForPlanner(request);
     const params=new URL(request.url).searchParams;
@@ -39,6 +41,7 @@ export async function GET(request:Request) {
   }catch(error){return failure(error,request.headers.has("authorization"));}
 }
 export async function POST(request:Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try{
     const grant=await grantForPlanner(request);
     if(!(request.headers.get("content-type")??"").startsWith("application/json")) throw new PlannerInputError("JSON required.");

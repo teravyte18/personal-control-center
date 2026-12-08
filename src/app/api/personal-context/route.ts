@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import {
   buildPersonalContext,
   parsePersonalContextDomains,
@@ -10,6 +11,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try {
     const user = await resolveRequestUser(request);
     const url = new URL(request.url);

@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import { assistantOperations, assistantRead, type AssistantOperation } from "@/domain/assistant-read";
 import { AssistantAccessError, AssistantConflictError, AssistantInputError } from "@/domain/assistant-access";
 import { RetrievalSearchInputError } from "@/domain/retrieval-search";
@@ -8,6 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 export async function GET(request: Request, context: { params: Promise<{ operation: string }> }) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try {
     const grant = await requireAssistantGrant(request);
     const { operation } = await context.params;

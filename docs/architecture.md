@@ -1,5 +1,9 @@
 # Architecture
 
+## Current planning and assistant boundaries
+
+Home and Inbox share the existing capture and triage path. Week resolves references to canonical work; dated selections appear once. Rhythm history, planner fields and existing Calendar mappings remain in place. The server checks the default-off `PCC_AI_ENABLED` switch before assistant context retrieval, planner queue and proposal operations, or Rem transport calls. See [the pause and rollback procedure](pcc-ai-pause.md).
+
 > Current status (2026-10-30): Focus + Atlas #102 and polish #103/#105 are merged into `main`. Trial/merge-pending passages below describe the earlier trial and are historical; use current `main` and the delivery rules in `AGENTS.md` for new work. The read-only assistant connection is documented in [assistant-connection.md](assistant-connection.md).
 
 ## Product shape

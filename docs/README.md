@@ -21,6 +21,8 @@ This directory contains current product/operations documentation plus a small am
 
 ## Feature and design guides
 
+- [`pcc-ai-pause.md`](pcc-ai-pause.md) — AI pause, deployment verification, and rollback
+
 - [`rem-chat.md`](rem-chat.md) — owner chat UI and backend (disabled by default), private host adapter and rollout gates
 
 - [`assistant-connection.md`](assistant-connection.md) — scoped read-only assistant grants, MCP adapter, tool contracts, verification and rollout gates

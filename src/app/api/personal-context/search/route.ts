@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import { buildRetrievalDocuments } from "@/domain/retrieval-documents";
 import {
   parseRetrievalSearchParams,
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try {
     // Never accept a user ID from query parameters. Both canonical snapshot
     // access and retrieval document IDs derive from this authenticated user.

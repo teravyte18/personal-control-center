@@ -1,3 +1,4 @@
+import { aiPausedResponse, pccAiEnabled } from "@/server/ai-features";
 import { AuthenticationRequiredError, requireAuthenticatedUser } from '@/server/auth';
 import { dispatchPlannerRequest } from '@/server/planner-dispatch';
 import { listPlannerRequests } from '@/server/planner-requests';
@@ -7,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const headers = {'Cache-Control': 'private, no-store'};
 /** Same identity retry means reconciliation, not another inference. */
 export async function POST(request: Request) {
+  if (!pccAiEnabled()) return aiPausedResponse();
   try {
     const user=await requireAuthenticatedUser(request); const config=plannerDispatchConfig();
     requirePlannerDispatchOwner(request,user,config);

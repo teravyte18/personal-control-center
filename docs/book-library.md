@@ -28,7 +28,7 @@ Dates are optional historical context. Selecting Finished supplies today only wh
 
 ## Library navigation
 
-The default view is **My library**, which contains only books marked Owned. Wishlist entries are intentionally excluded so a large wishlist does not clutter the bookshelf view; they appear only when the explicit Wishlist view is selected.
+The default view is **My library**, which contains books marked Owned or Borrowed. Wishlist entries are intentionally excluded so a large wishlist does not clutter the bookshelf view; they appear only when the explicit Wishlist view is selected.
 
 My library orders rated books from highest to lowest overall score. Unrated books follow the existing title ordering after the rated books. Reading states remain visible on each card rather than being split into separate default sections.
 

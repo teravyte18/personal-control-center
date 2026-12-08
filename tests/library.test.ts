@@ -184,3 +184,15 @@ test("view sorting keeps shelf membership and the manual queue while promoting c
   assert.deepEqual(sortBooksForView(entries, "owned", "rating").map(book => book.item.id), ["a", "z"]);
   assert.deepEqual(sortBooksForView(entries, "up-next", "title"), sortBooksForShelf(entries, "up-next"));
 });
+
+
+test("My library includes a borrowed book without a reading stage and keeps Owned and Wishlist separate", () => {
+  const borrowed = item("borrowed", '__pcc_book_v3__\n' + JSON.stringify({ownership:"borrowed",author:"Fictional author"}), {title:"The Seed Atlas"});
+  const owned = item("owned", serializeBookDetails({...createBookDetails(),ownership:"owned"}));
+  const wishlist = item("wish", serializeBookDetails({...createBookDetails(),ownership:"wishlist"}));
+  const books = getBooks([borrowed,owned,wishlist]);
+  assert.deepEqual(sortBooksForShelf(books,"library").map(book=>book.item.id).sort(),["borrowed","owned"]);
+  assert.deepEqual(sortBooksForShelf(books,"owned").map(book=>book.item.id),["owned"]);
+  assert.deepEqual(sortBooksForShelf(books,"wishlist").map(book=>book.item.id),["wish"]);
+  assert.equal(books.find(book=>book.item.id==="borrowed")?.details.readingState,"unread");
+});

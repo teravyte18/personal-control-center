@@ -82,3 +82,11 @@ dock bounds, editing visibility, All Spaces, and desktop rail. Desktop viewport
 simulation does not validate Android system bars, gesture insets or the actual
 software keyboard. Those need an installed-app real-device check. Android Share
 is deferred rather than expanding the authenticated capture/PWA boundary here.
+
+## Borrowed shelf checkpoint
+
+My library now includes Owned and Borrowed independently of reading stage. Owned
+remains an explicit shelf/filter; Wishlist stays separate. Default sorting keeps
+rated-first behavior for the expanded My library shelf. Eleven Library domain
+tests pass. A borrowed fixture without a reading stage passes default and search
+at 1280px and 390px, while Owned excludes it. Screenshots retained outside Git.

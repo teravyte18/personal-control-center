@@ -227,7 +227,7 @@ Notes are editable reference records. Their first line is the implicit title, ca
 
 A book reuses the existing item snapshot with a versioned Library payload. Reading state, ownership, and priority remain independent so generated views can be derived without duplicating records. Optional dates, 0–10 ratings, thoughts/takeaways, and Up next ordering are preserved in the same canonical snapshot.
 
-The default My library view is derived as `ownership === "owned"`; Wishlist is an explicit view and is excluded from ordinary reading-state views. Sorting the owned shelf is derived from the overall score (rated high to low) with unrated books retaining title order. No extra stored shelf tables are needed.
+The default My library view includes `ownership === "owned"` or `ownership === "borrowed"`; Owned remains an explicit filter; Wishlist is an explicit view and is excluded from ordinary reading-state views. Sorting the owned shelf is derived from the overall score (rated high to low) with unrated books retaining title order. No extra stored shelf tables are needed.
 
 Original cover uploads are private user-scoped files. The authenticated cover endpoint generates a bounded WebP display response on request, uses private browser caching and ETag revalidation, and falls back to the original bytes if optimisation fails. Backups preserve the original upload tree, not a second derivative store.
 

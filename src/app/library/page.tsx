@@ -34,6 +34,7 @@ import {
   type BookShelfId,
 } from "@/domain/library";
 import { usePersonalData } from "@/lib/personal-data";
+import { useLibraryLayout, LibraryLayoutControl, LibrarySortControl } from "@/components/library-browsing";
 import { LibrarySectionTabs } from "@/components/library-section-tabs";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { PrivateArtwork } from "@/components/private-artwork";
@@ -73,7 +74,8 @@ const formatLabels: Record<BookFormat, string> = {
 };
 
 const shelves: { id: BookShelfId; label: string }[] = [
-  { id: "owned", label: "My library" },
+  { id: "library", label: "My library" },
+  { id: "owned", label: "Owned" },
   { id: "reading", label: "Currently reading" },
   { id: "up-next", label: "Up next" },
   { id: "owned-unread", label: "Owned unread" },
@@ -87,7 +89,7 @@ const ratingValues = Array.from({ length: 21 }, (_, index) => index / 2);
 export default function LibraryPage() {
   const { items, addItem, updateItem, deleteItem } = usePersonalData();
   const books = useMemo(() => getBooks(items), [items]);
-  const [shelf, setShelf] = useState<BookShelfId>("owned");
+  const [shelf, setShelf] = useState<BookShelfId>("library");
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [readingFilter, setReadingFilter] = useState<BookReadingState | "">("");
@@ -99,7 +101,7 @@ export default function LibraryPage() {
   const [creating, setCreating] = useState(false);
   const [openBookId, setOpenBookId] = useState<string | null>(null);
   const [sort, setSort] = useState<"shelf" | "reading-first" | "title" | "rating">("shelf");
-  const [listView, setListView] = useState(false);
+  const { listView, toggle: toggleLayout } = useLibraryLayout();
   const openBook = books.find((book) => book.item.id === openBookId);
 
   const visibleBooks = useMemo(() => {
@@ -222,15 +224,10 @@ export default function LibraryPage() {
         >
           Filters{filterCount > 0 ? ` · ${filterCount}` : ""}
         </button>
-        <button type="button" className="pcc-control pcc-library-view" onClick={() => setListView(value => !value)} aria-pressed={listView}>{listView ? "Gallery" : "List"}</button>
+        <LibraryLayoutControl listView={listView} onToggle={toggleLayout} />
       </div>
 
-      <label className="pcc-library-sort">Sort books
-        <select value={sort} disabled={shelf === "up-next"} onChange={event => setSort(event.target.value as typeof sort)}>
-          <option value="shelf">Shelf order</option><option value="reading-first">Reading first</option><option value="title">Title</option><option value="rating">Highest score</option>
-        </select>
-        {shelf === "up-next" ? <span>Manual queue order</span> : null}
-      </label>
+      <LibrarySortControl value={sort} disabled={shelf === "up-next"} onChange={value => setSort(value as typeof sort)} options={[{value:"shelf",label:"Shelf order"},{value:"reading-first",label:"Reading first"},{value:"title",label:"Title"},{value:"rating",label:"Highest score"}]} />
 
       {filtersOpen ? (
         <div id="library-filters" className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

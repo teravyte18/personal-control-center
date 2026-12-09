@@ -2,7 +2,7 @@
 
 ## Current direction
 
-Recent use takes precedence over the October audit. Inbox is an everyday entry point. Keep Keychain, Library, Music, Expenses and project tracking. Keep Weekly Review, use Week for manual focus, and pause the AI experiments. Next, inspect the shared add and edit interaction for Tasks and project actions.
+Recent use takes precedence over the October audit. Inbox is an everyday entry point. Keep Keychain, Library, Music, Expenses and project tracking. Keep Weekly Review, use Week for manual focus, and pause the AI experiments. Draft PR #133 implements shared Task/action quick-add and editing, project detail/navigation, optional work priority, freeform Review, floating phone navigation, borrowed Library inclusion/shared browsing controls, and listening-led Music. This is review work, not a merge or deployment. Games and Android Share remain deferred; installed Android validation remains outstanding.
 
 > Current status (2026-10-30): Focus + Atlas #102 and polish #103/#105 are merged into `main`. Trial/merge-pending passages below describe the earlier trial and are historical; use current `main` and the delivery rules in `AGENTS.md` for new work. The read-only assistant connection is documented in [assistant-connection.md](assistant-connection.md).
 

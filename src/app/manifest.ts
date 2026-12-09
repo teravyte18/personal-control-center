@@ -1,5 +1,7 @@
+import { getThemeDefinition } from "@/lib/theme";
 import type { MetadataRoute } from "next";
 
+// Installation/launch fallback only; per-device theme is applied by the page.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
@@ -9,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f8fafc",
-    theme_color: "#f8fafc",
+    background_color: getThemeDefinition("default").themeColor,
+    theme_color: getThemeDefinition("default").themeColor,
     orientation: "portrait-primary",
     categories: ["productivity", "utilities"],
     prefer_related_applications: false,

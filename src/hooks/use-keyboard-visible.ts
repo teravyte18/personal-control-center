@@ -24,17 +24,23 @@ export function useKeyboardVisible() {
       baseline = measurement.baseline;
       const keyboardOpen = measurement.visible;
       setVisible(keyboardOpen);
+      // Some browsers resize the layout viewport; others leave it under the keyboard.
+      const inset = keyboardOpen ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
+      document.documentElement.style.setProperty("--pcc-keyboard-offset", `${inset}px`);
       // Wait for viewport layout before keeping the editing control reachable.
       cancelAnimationFrame(frame);
-      if (keyboardOpen) frame = requestAnimationFrame(() => active?.scrollIntoView({ block: "nearest" }));
+      if (keyboardOpen) frame = requestAnimationFrame(() => active?.scrollIntoView({ block: "center" }));
     }
 
     viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
     document.addEventListener("focusin", update);
     document.addEventListener("focusout", update);
     return () => {
       cancelAnimationFrame(frame);
       viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      document.documentElement.style.removeProperty("--pcc-keyboard-offset");
       document.removeEventListener("focusin", update);
       document.removeEventListener("focusout", update);
     };

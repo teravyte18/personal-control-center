@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { MusicInsightsPanel } from "@/components/music-insights-panel";
 import { MusicArchivePanel } from "@/components/music-archive-panel";
-import { MusicRandomSong } from "@/components/music-random-song";
+import { MusicListeningPanel } from "@/components/music-listening";
 
 export default function MusicPage() {
-  const [view, setView] = useState<"timeline" | "archive">("timeline");
+  const [view, setView] = useState<"listening" | "timeline" | "archive">("listening");
 
   return (
     <section className="pcc-music">
@@ -14,9 +14,10 @@ export default function MusicPage() {
 
 
       <div className="pcc-view-controls" aria-label="Music view">
+        <button type="button" className={`pcc-control ${view === "listening" ? "is-selected" : ""}`} aria-pressed={view === "listening"} onClick={() => setView("listening")}>Listening</button>
         <button type="button" onClick={() => setView("timeline")} aria-pressed={view === "timeline"}
           className={`min-h-11 rounded-xl px-3 text-sm font-semibold ${view === "timeline" ? "bg-slate-950 text-white" : "text-slate-500"}`}>
-          Timeline
+          History
         </button>
         <button type="button" onClick={() => setView("archive")} aria-pressed={view === "archive"}
           className={`min-h-11 rounded-xl px-3 text-sm font-semibold ${view === "archive" ? "bg-slate-950 text-white" : "text-slate-500"}`}>
@@ -24,13 +25,11 @@ export default function MusicPage() {
         </button>
       </div>
 
-      <div className="pcc-music-columns"><div>
-      {view === "timeline" ? (
+      {view === "listening" ? <MusicListeningPanel /> : view === "timeline" ? (
         <MusicInsightsPanel onOpenArchive={() => setView("archive")} />
       ) : (
         <MusicArchivePanel />
       )}
-      </div><aside><MusicRandomSong /></aside></div>
     </section>
   );
 }

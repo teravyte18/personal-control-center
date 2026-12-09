@@ -140,8 +140,8 @@ Navigation is driven by `src/lib/navigation.ts` rather than page-specific hard-c
 
 - one permanent central Capture action;
 - four configurable pinned destinations;
-- a PCC/Account header and fixed bottom dock with safe-area clearance;
-- a visible All Spaces text link beneath the dock pins;
+- a PCC/Account header and floating bottom dock with separate safe-area background;
+- a visible All Spaces link in the phone header;
 - an All Spaces directory for every available working module, account access, mobile-pin configuration, and future destinations.
 
 The default phone pins are Projects, Tasks, Week (destination ID `rhythm`, route `/rhythm`), and Review. Other available pinnable destinations can replace them through All Spaces. Saved pin configuration remains per browser/device.
@@ -173,6 +173,8 @@ They do not change routes, information hierarchy, touch targets, or workflows. D
 
 The current game artwork is packaged as one small sprite, with the Pokémon symbol rendered as a crisp vector. Advanced art-direction effects remain later optional work.
 
+The phone dock remains visible during editing and uses visualViewport geometry when the software keyboard overlays the layout viewport. Page viewport metadata follows the device-selected theme; manifest colors remain the neutral installation/launch fallback. Actual Android system-bar behavior requires installed-device verification.
+
 ## PWA, offline, and notification strategy
 
 Delivered layers are:
@@ -199,7 +201,7 @@ Domain logic in `src/domain/` is plain TypeScript and is independent of React an
 
 - identity, title, description, kind, area, status, and timestamps;
 - prior status metadata for correct reopen and archive restoration;
-- an optional task check-in date;
+- an optional task check-in date and unset-by-default High/Medium/Low priority;
 - a project-action timeline for projects;
 - completion metadata used by Weekly Review and history.
 
@@ -207,7 +209,7 @@ Status transitions, completion, archival, task-date rules, review periods, and s
 
 ### Project actions
 
-Projects preserve a sequence of action points and may contain several independently open actions. Each action may be dated or undated. Completed and rescheduled actions retain dates, notes, and history.
+Projects preserve a sequence of action points and may contain several independently open actions. Each action may be dated or undated and may have optional High/Medium/Low priority. Priority does not imply a date or weekly selection. Completed and rescheduled actions retain dates, notes, and history.
 
 A project with no open actions becomes Waiting. Adding an action reactivates it. Project completion is a separate explicit action with required takeaways; completing one action never completes the project implicitly.
 
@@ -225,7 +227,7 @@ Notes are editable reference records. Their first line is the implicit title, ca
 
 A book reuses the existing item snapshot with a versioned Library payload. Reading state, ownership, and priority remain independent so generated views can be derived without duplicating records. Optional dates, 0–10 ratings, thoughts/takeaways, and Up next ordering are preserved in the same canonical snapshot.
 
-The default My library view is derived as `ownership === "owned"`; Wishlist is an explicit view and is excluded from ordinary reading-state views. Sorting the owned shelf is derived from the overall score (rated high to low) with unrated books retaining title order. No extra stored shelf tables are needed.
+The default My library view includes `ownership === "owned"` or `ownership === "borrowed"`; Owned remains an explicit filter; Wishlist is an explicit view and is excluded from ordinary reading-state views. Sorting the owned shelf is derived from the overall score (rated high to low) with unrated books retaining title order. No extra stored shelf tables are needed.
 
 Original cover uploads are private user-scoped files. The authenticated cover endpoint generates a bounded WebP display response on request, uses private browser caching and ETag revalidation, and falls back to the original bytes if optimisation fails. Backups preserve the original upload tree, not a second derivative store.
 

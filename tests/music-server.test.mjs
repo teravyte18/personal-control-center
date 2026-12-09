@@ -123,3 +123,17 @@ test("all-time insights include every recorded year, respect account isolation, 
   const invalid = await request("/api/music/insights?mode=all&period=2026&tz=UTC", owner);
   assert.equal(invalid.response.status, 400);
 });
+
+
+test("listening and rediscovery remain read-only, scoped, and based on familiar older tracks", async () => {
+  assert.equal((await request("/api/music/listening")).response.status,401);
+  for(const [account,expected,other] of [[owner,"Random Archive Example","Other Archive Example"],[member,"Other Archive Example","Random Archive Example"]]) {
+    const result=await request("/api/music/listening",account);
+    assert.equal(result.response.status,200,JSON.stringify(result.body));
+    assert.ok(Array.isArray(result.body.lately));
+    assert.ok(result.body.rediscover.some(track=>track.name===expected));
+    assert.ok(!JSON.stringify(result.body).includes(other));
+    assert.ok(!JSON.stringify(result.body.rediscover).includes("Skipped Example"));
+    for(const track of result.body.rediscover){assert.ok(track.plays>=5);assert.ok(Date.parse(track.lastHeardAt)<Date.now()-180*86400000);}
+  }
+});

@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useDialogFocus } from "@/hooks/use-dialog-focus";
+import { useRef } from "react";
+import { compareWorkPriority, type WorkPriority } from "@/domain/work-priority";
+import { PriorityField, PriorityBadge } from "@/components/work-priority";
+import { WorkQuickAdd } from "@/components/work-quick-add";
+import { WorkEditor } from "@/components/work-editor";
 import { isProjectActionPastCheckIn } from "@/domain/project-dates";
 import { focusMatches, getRhythmPeriod } from "@/domain/weekly-rhythm";
 import {
@@ -23,7 +27,7 @@ const projectStatuses: Array<{ value: ItemStatus; label: string }> = [
   { value: "incubating", label: "Incubating" },
 ];
 
-type ProjectActionEdit = Pick<ProjectAction, "title" | "targetDate" | "details"> & {
+type ProjectActionEdit = Pick<ProjectAction, "title" | "targetDate" | "details" | "priority"> & {
   rescheduleNote?: string;
 };
 
@@ -38,21 +42,39 @@ export function ExpandButton({ label, onClick }: { label: string; onClick: () =>
 }
 
 export function ProjectDetail({ project, onClose, accomplishment = false, archived = false, initialActionId = "", completeAction = false }: { project: Item; onClose: () => void; accomplishment?: boolean; archived?: boolean; initialActionId?: string; completeAction?: boolean }) {
-  const dialogRef = useDialogFocus<HTMLDivElement>();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { updateItem, addProjectAction, updateProjectAction, completeProjectAction, toggleCompleted, archiveItem, restoreArchivedItem } = usePersonalData();
   const { weeklyFocuses, addWeeklyFocus, removeWeeklyFocus } = useRhythmData();
   const rhythmPeriod = getRhythmPeriod();
   const [editingProject, setEditingProject] = useState(false);
-  const [addingAction, setAddingAction] = useState(false);
   const [completingActionId, setCompletingActionId] = useState<string | null>(() => completeAction && getOpenProjectActions(project).some(action => action.id === initialActionId) ? initialActionId : null);
-  const [editingActionId, setEditingActionId] = useState<string | null>(null);
+  const [editingActionId, setEditingActionId] = useState<string | null>(completeAction ? null : initialActionId || getOpenProjectActions(project)[0]?.id || null);
   const [completingProject, setCompletingProject] = useState(false);
+  const [sort, setSort] = useState("added");
   const [showFullHistory, setShowFullHistory] = useState(false);
-  const openActions = getOpenProjectActions(project);
+  // Keep the list stable as fields change; priority ordering is explicitly selected.
+  const [initialOrder] = useState(() => getOpenProjectActions(project).map(action => action.id));
+  const stableOrder = [...initialOrder, ...project.actions.map(action => action.id).filter(id => !initialOrder.includes(id))];
+  const nextId = stableOrder.find(id => project.actions.some(action => action.id === id && !action.completedAt));
+  const openActions = project.actions.filter(action => !action.completedAt).sort((a,b) => a.id === nextId ? -1 : b.id === nextId ? 1 : sort === "priority" ? compareWorkPriority(a,b) || stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id) : stableOrder.indexOf(a.id)-stableOrder.indexOf(b.id));
   const completingAction = openActions.find((action) => action.id === completingActionId);
   const editingAction = openActions.find((action) => action.id === editingActionId);
   const statusLabel = projectStatuses.find((option) => option.value === project.status)?.label ?? project.status;
   const readOnly = archived || accomplishment;
+
+  function selectAction(id: string, completing = false) {
+    setEditingActionId(completing ? null : id);
+    setCompletingActionId(completing ? id : null);
+    setCompletingProject(false);
+    if (window.location.pathname === "/projects") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("action", id);
+      if (completing) url.searchParams.set("complete", "1");
+      else url.searchParams.delete("complete");
+      window.history.replaceState(null, "", url);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  }
 
   useEffect(() => {
     if (!initialActionId) return;
@@ -62,22 +84,19 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
   }, [initialActionId, completeAction, dialogRef]);
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [onClose]);
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={project.title} tabIndex={-1} className="pcc-project-detail fixed inset-0 z-[100] overflow-y-auto bg-slate-50">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:px-6">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+    <div ref={dialogRef} role="region" aria-label={project.title} tabIndex={-1} className="pcc-project-workspace">
+      <header className=" border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:px-6">
+        <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700" aria-label="Close project">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8"><path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
@@ -85,7 +104,7 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 pb-32 pt-7 sm:px-6">
+      <div className="pt-6 pb-8">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
           <span>{areaLabels[project.area]}</span><span aria-hidden="true">·</span><span>{archived ? "Archived" : accomplishment ? "Completed" : statusLabel}</span>
         </div>
@@ -101,20 +120,22 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
 
         {editingProject && !readOnly ? <ProjectEditForm project={project} updateItem={updateItem} onSaved={() => setEditingProject(false)} /> : null}
 
-        <section className="mt-8">
+        <section className="mt-8 pcc-project-actions-grid">
+          <div className="pcc-project-actions-list">
           <div className="flex items-end justify-between gap-4">
             <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Next steps</p><h3 className="mt-1 text-xl font-semibold text-slate-950">{accomplishment ? "Unfinished actions" : "Open actions"}</h3></div>
             <span className="text-xs text-slate-400">{openActions.length} open</span>
           </div>
 
+          <label className="pcc-sort">Sort<select className="input" aria-label="Sort actions" value={sort} onChange={event => setSort(event.target.value)}><option value="added">Added</option><option value="priority">Priority (Later)</option></select></label>
           {openActions.length ? (
             <div className="mt-5 space-y-3">
-              {openActions.map((action, index) => (
-                <div key={action.id} tabIndex={-1} data-selected-action={action.id === initialActionId} className="pcc-project-action-target">
+              {openActions.map((action) => (
+                <div key={action.id} tabIndex={-1} data-selected-action={action.id === editingActionId} className="pcc-project-action-target">
                 <OpenActionCard
                   key={action.id}
                   action={action}
-                  primary={index === 0}
+                  primary={action.id === nextId}
                   readOnly={readOnly}
                   weeklyFocusId={weeklyFocuses.find((focus) => (
                     focus.weekStart === rhythmPeriod.start
@@ -124,39 +145,36 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
                     if (focusId) removeWeeklyFocus(focusId);
                     else addWeeklyFocus("project-action", project.id, action.id);
                   }}
-                  onComplete={() => { setCompletingActionId(action.id); setEditingActionId(null); setCompletingProject(false); }}
-                  onEdit={() => { setEditingActionId(action.id); setCompletingActionId(null); setCompletingProject(false); }}
+                  onComplete={() => selectAction(action.id, true)}
+                  onEdit={() => selectAction(action.id)}
                 />
                 </div>
               ))}
             </div>
-          ) : <p className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-500">No open actions.</p>}
+          ) : <p className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-500">{project.status === "waiting" ? "Waiting · No open actions." : "No open actions."}</p>}
 
-          {!readOnly ? (
-            <button type="button" onClick={() => { setAddingAction((value) => !value); setCompletingActionId(null); setEditingActionId(null); setCompletingProject(false); }} className="mt-4 min-h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700">
-              {addingAction ? "Cancel new action" : "Add open action"}
-            </button>
-          ) : null}
-
-          {addingAction && !readOnly ? <AddActionForm onCancel={() => setAddingAction(false)} onAdd={(title, date, details) => { addProjectAction(project.id, title, date, details); setAddingAction(false); }} /> : null}
-          {editingAction && !readOnly ? <EditActionForm action={editingAction} onCancel={() => setEditingActionId(null)} onSave={(title, date, details, note) => { const updates: ProjectActionEdit = { title, targetDate: date, details, rescheduleNote: note }; updateProjectAction(project.id, editingAction.id, updates); setEditingActionId(null); }} /> : null}
+          {!readOnly ? <WorkQuickAdd label="Add an action" onAdd={title => { addProjectAction(project.id, title, "", ""); return true; }} /> : null}
+          </div><div className="pcc-project-selected" aria-label="Selected action">
+          {editingAction && !readOnly ? <EditActionForm action={editingAction} onCancel={() => setEditingActionId(null)} onSave={(title, date, details, note, priority) => { const updates: ProjectActionEdit = { title, targetDate: date, details, rescheduleNote: note, priority }; updateProjectAction(project.id, editingAction.id, updates); }} /> : null}
           {completingAction && !readOnly ? <div tabIndex={-1} data-action-completion><CompleteActionForm action={completingAction} hasOtherOpenActions={openActions.length > 1} onCancel={() => setCompletingActionId(null)} onComplete={(note, nextTitle, nextDate, nextDetails) => { const resolution = nextTitle.trim() ? "next-action" : openActions.length > 1 ? "keep-active" : "waiting"; completeProjectAction(project.id, completingAction.id, note, resolution, nextTitle, nextDate, nextDetails); setCompletingActionId(null); }} /></div> : null}
+          </div>
         </section>
 
-        <section className="mt-10 border-t border-slate-200 pt-8">
+        <details className="mt-10 border-t border-slate-200 pt-5">
+          <summary className="pcc-control">Done · {getCompletedProjectActions(project).length}</summary>
           <div className="flex items-end justify-between gap-4">
             <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Progress</p><h3 className="mt-1 text-xl font-semibold text-slate-950">Completed action history</h3></div>
             <span className="text-xs text-slate-400">{getCompletedProjectActions(project).length} completed</span>
           </div>
           <CompletedTimeline project={project} showAll={showFullHistory} />
           {getCompletedProjectActions(project).length > 3 ? <button type="button" onClick={() => setShowFullHistory((value) => !value)} className="mt-3 min-h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700">{showFullHistory ? "Show recent history" : "View full history"}</button> : null}
-        </section>
+        </details>
 
         {!archived && !accomplishment ? (
           <section className="mt-10 border-t border-slate-200 pt-8">
             <h3 className="text-lg font-semibold text-slate-950">Project outcome</h3>
             <p className="mt-2 text-sm leading-6 text-slate-500">Finish the project when the outcome is achieved.</p>
-            <button type="button" onClick={() => { setCompletingProject((value) => !value); setAddingAction(false); setCompletingActionId(null); setEditingActionId(null); }} className="mt-4 min-h-11 rounded-xl bg-emerald-900 px-4 text-sm font-semibold text-white">
+            <button type="button" onClick={() => { setCompletingProject((value) => !value); setCompletingActionId(null); setEditingActionId(null); }} className="mt-4 min-h-11 rounded-xl bg-emerald-900 px-4 text-sm font-semibold text-white">
               {completingProject ? "Cancel completion" : "Complete project"}
             </button>
             {completingProject ? <CompleteProjectForm openActionCount={openActions.length} onCancel={() => setCompletingProject(false)} onComplete={(takeaways) => { updateItem(project.id, { projectTakeaways: takeaways }); toggleCompleted(project.id); }} /> : null}
@@ -171,7 +189,7 @@ export function ProjectDetail({ project, onClose, accomplishment = false, archiv
             </>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
@@ -194,32 +212,16 @@ function OpenActionCard({
   onEdit: () => void;
 }) {
   const overdue = isProjectActionPastCheckIn(action);
-  return (
-    <article className={`rounded-2xl border p-3.5 sm:p-4 ${overdue ? "border-slate-200 border-l-4 border-l-rose-500 bg-white" : primary ? "border-slate-300 bg-white" : "border-slate-200 bg-white"}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em]"><span className={overdue ? "text-rose-700" : "text-slate-400"}>{overdue ? "Overdue" : primary ? "Next" : "Open"}</span></div>
-          <p className="mt-2 font-semibold leading-6 text-slate-900">{action.title}</p>
-          {action.details ? <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{action.details}</p> : null}
-          <p className={`mt-1 text-xs ${overdue ? "font-semibold text-rose-700" : "text-slate-500"}`}>{action.targetDate ? `${overdue ? "Check-in passed" : "Check in"} ${formatDateOnly(action.targetDate)}` : "No check-in date"}</p>
-        </div>
-        {!readOnly ? (
-          <div className="flex shrink-0 flex-wrap justify-end gap-1">
-            <button
-              type="button"
-              onClick={() => onToggleWeeklyFocus(weeklyFocusId)}
-              className={`min-h-10 rounded-xl px-3 text-xs font-semibold ${weeklyFocusId ? "bg-slate-100 text-slate-700" : "text-slate-500"}`}
-            >
-              {weeklyFocusId ? "This week ✓" : "This week"}
-            </button>
-            <button type="button" onClick={onEdit} className="min-h-10 rounded-xl px-3 text-xs font-semibold text-slate-500">Edit</button>
-            <button type="button" onClick={onComplete} className="min-h-10 rounded-xl bg-slate-950 px-3 text-xs font-semibold text-white">Complete</button>
-          </div>
-        ) : null}
-      </div>
-      <RescheduleHistory action={action} compact />
-    </article>
-  );
+  return <article className="pcc-task-row">
+    {!readOnly ? <button type="button" className="pcc-control m-2" aria-label={`Complete ${action.title}`} onClick={onComplete}>✓</button> : null}
+    <button type="button" className="pcc-record min-w-0 grow text-left" aria-label={`Edit ${action.title}`} onClick={onEdit} disabled={readOnly}>
+      <p className="pcc-record-meta">{primary ? "Next action" : "Later"}</p>
+      <p className="pcc-record-title">{action.title} <PriorityBadge value={action.priority} /></p>
+      {action.targetDate ? <p className={`pcc-record-meta ${overdue ? "pcc-overdue" : ""}`}>Check-in {formatDateOnly(action.targetDate)}</p> : null}
+      {readOnly && action.details ? <p className="whitespace-pre-wrap">{action.details}</p> : null}
+    </button>
+    {!readOnly ? <button type="button" onClick={() => onToggleWeeklyFocus(weeklyFocusId)} className="pcc-control m-2" aria-label={`${weeklyFocusId ? "Remove" : "Add"} ${action.title} ${weeklyFocusId ? "from" : "to"} this week`}>{weeklyFocusId ? "This week ✓" : "This week"}</button> : null}
+  </article>;
 }
 
 function ProjectEditForm({ project, updateItem, onSaved }: { project: Item; updateItem: ReturnType<typeof usePersonalData>["updateItem"]; onSaved: () => void }) {
@@ -254,14 +256,12 @@ function RescheduleHistory({ action, compact = false }: { action: ProjectAction;
   return <div className={compact ? "mt-3 border-t border-slate-100 pt-3" : "mt-2"}>{visible.map((entry, index) => <div key={`${entry.changedAt}-${index}`} className="text-xs leading-5 text-slate-500"><p>{formatReschedule(entry.previousTargetDate, entry.targetDate)} on {formatTimestamp(entry.changedAt)}</p>{entry.note ? <p className="whitespace-pre-wrap text-slate-600">{entry.note}</p> : null}</div>)}</div>;
 }
 
-function AddActionForm({ onAdd, onCancel }: { onAdd: (title: string, date: string, details: string) => void; onCancel: () => void }) {
-  const [title, setTitle] = useState(""); const [date, setDate] = useState(""); const [details, setDetails] = useState("");
-  return <form className="mt-4 rounded-2xl border border-slate-200 bg-white p-4" onSubmit={(event) => { event.preventDefault(); onAdd(title, date, details); }}><p className="text-sm font-semibold text-slate-900">Add an open action</p><label className="mt-3 block text-sm font-medium text-slate-700">Action<input className="input mt-2" value={title} onChange={(event) => setTitle(event.target.value)} required /></label><label className="mt-3 block text-sm font-medium text-slate-700">Details<textarea className="input mt-2 min-h-24 resize-y" value={details} onChange={(event) => setDetails(event.target.value)} placeholder={"Optional context, setup steps, bullets, or notes\n1. Run one provided example\n2. Record command, inputs, output, runtime, and setup problems"} /></label><label className="mt-3 block text-sm font-medium text-slate-700">Check-in date<input type="date" className="input mt-2" value={date} onChange={(event) => setDate(event.target.value)} /><span className="mt-2 block text-xs font-normal text-slate-500">Optional. Adding an action automatically makes a Waiting project Active.</span></label><div className="mt-4 flex justify-end gap-2"><button type="button" onClick={onCancel} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-slate-600">Cancel</button><button type="submit" className="min-h-10 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white">Add action</button></div></form>;
-}
-
-function EditActionForm({ action, onSave, onCancel }: { action: ProjectAction; onSave: (title: string, date: string, details: string, note: string) => void; onCancel: () => void }) {
-  const [title, setTitle] = useState(action.title); const [date, setDate] = useState(action.targetDate); const [details, setDetails] = useState(action.details ?? ""); const [note, setNote] = useState("");
-  return <form className="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-4" onSubmit={(event) => { event.preventDefault(); onSave(title, date, details, note); }}><p className="text-sm font-semibold text-sky-950">Edit open action</p><label className="mt-3 block text-sm font-medium text-sky-950">Action<input className="input mt-2 bg-white" value={title} onChange={(event) => setTitle(event.target.value)} required /></label><label className="mt-3 block text-sm font-medium text-sky-950">Details<textarea className="input mt-2 min-h-24 resize-y bg-white" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="Optional context, setup steps, bullets, or notes" /></label><label className="mt-3 block text-sm font-medium text-sky-950">Check-in date<input type="date" className="input mt-2 bg-white" value={date} onChange={(event) => setDate(event.target.value)} /><span className="mt-2 block text-xs font-normal text-sky-800">Optional. Clearing it keeps the action open without a date.</span></label><label className="mt-3 block text-sm font-medium text-sky-950">Reschedule note<textarea className="input mt-2 min-h-20 resize-y bg-white" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Optional reason or context for the date change" /></label><p className="mt-3 text-xs leading-5 text-sky-800">Changing or removing the date keeps this action open and records the previous date and optional note.</p><div className="mt-4 flex justify-end gap-2"><button type="button" onClick={onCancel} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-sky-900">Cancel</button><button type="submit" className="min-h-10 rounded-xl bg-sky-950 px-4 text-sm font-semibold text-white">Save action</button></div></form>;
+function EditActionForm({ action, onSave, onCancel }: { action: ProjectAction; onSave: (title: string, date: string, details: string, note: string, priority: WorkPriority) => void; onCancel: () => void }) {
+  return <div className="mt-4 pcc-panel"><WorkEditor key={action.id} title={action.title} notes={action.details ?? ""} onSave={(title, details, form) => onSave(title, String(form.get("date") ?? ""), details, String(form.get("rescheduleNote") ?? ""), form.get("priority") as WorkPriority)}>
+    <PriorityField value={action.priority} />
+    <label>Check-in<input name="date" type="date" className="input" defaultValue={action.targetDate} /></label>
+    <label>Reschedule note<input name="rescheduleNote" className="input" placeholder="Optional" /></label>
+  </WorkEditor><RescheduleHistory action={action} /><button className="pcc-control mt-3" onClick={onCancel}>Close details</button></div>;
 }
 
 function CompleteActionForm({ action, hasOtherOpenActions, onCancel, onComplete }: { action: ProjectAction; hasOtherOpenActions: boolean; onCancel: () => void; onComplete: (note: string, nextTitle: string, nextDate: string, nextDetails: string) => void }) {

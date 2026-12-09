@@ -66,7 +66,7 @@ input, textarea { caret-color: var(--theme-accent); }
 .pcc-dock-link { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px; gap: 4px; font-size: 12px; line-height: 18px; border-radius: 12px; color: var(--foreground); text-align: center; }
 .pcc-dock-link > span:last-child { max-width: 100%; overflow-wrap: anywhere; font-size: 11px; line-height: 14px; }
 .pcc-dock-capture > :first-child { color: var(--foreground); }
-.pcc-shell[data-keyboard-open="true"] .pcc-phone-dock { display: none; }
+
 .pcc-navigation-icon { display: block; width: 20px; height: 20px; mask-repeat: no-repeat; mask-position: center; background: currentColor; }
 .pcc-capture-glyph { display: block; mask: url("/focus-atlas/capture.svg") no-repeat center; background: currentColor; }
 .pcc-all-spaces { display: flex; align-items: center; justify-content: center; margin-top: 4px; min-height: 44px; font-size: 14px; font-weight: 500; }
@@ -429,3 +429,59 @@ input, textarea { caret-color: var(--theme-accent); }
 @media (min-width: 1024px) {
   .pcc-cookbook-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
 }
+
+.pcc-quick-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: start; margin-top: 20px; }
+.pcc-work-editor { min-width: 0; }
+.pcc-work-heading { font-size: 24px; font-weight: 500; }
+.pcc-work-notes { min-height: 220px; resize: vertical; line-height: 1.65; }
+.pcc-work-editor > label { display: block; margin-bottom: 12px; }
+.pcc-work-heading, .pcc-work-notes { border-color: transparent; background: transparent; }
+.pcc-work-heading:hover, .pcc-work-notes:hover { border-color: var(--pcc-line); }
+.pcc-work-heading:focus, .pcc-work-notes:focus { border-color: var(--theme-accent); }
+.pcc-work-properties { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--pcc-muted); }
+.pcc-work-properties > label { flex: 1 1 140px; }
+.pcc-project-workspace { min-width: 0; }
+
+.pcc-sort { display: flex; align-items: center; gap: 8px; max-width: 260px; margin-top: 16px; font-size: 12px; color: var(--pcc-muted); }
+.pcc-priority { display: inline-block; font-size: 11px; line-height: 20px; padding: 0 6px; border: 1px solid var(--pcc-line); border-radius: 6px; color: var(--pcc-muted); vertical-align: middle; }
+.pcc-project-actions-list, .pcc-project-selected { min-width: 0; }
+.pcc-project-actions-list .pcc-task-row { background: var(--theme-surface); border: 1px solid var(--pcc-divider); border-radius: 12px; }
+.pcc-project-actions-list [data-selected-action="true"] .pcc-task-row { border-color: var(--foreground); }
+.pcc-project-actions-list .pcc-task-row > .pcc-control { padding-inline: 8px; font-size: 12px; }
+.pcc-project-actions-grid { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1000px) {
+ .pcc-project-actions-grid { grid-template-columns: minmax(0,1fr) minmax(300px,1fr); }
+ .pcc-project-selected { position: sticky; top: 24px; }
+}
+.pcc-main .input.pcc-work-heading { border-color: transparent; background: transparent; font-size: 24px; padding-inline: 4px; }
+.pcc-main .input.pcc-work-notes { border-color: transparent; background: transparent; min-height: 220px; padding-inline: 4px; }
+.pcc-main .input:is(.pcc-work-heading,.pcc-work-notes):hover { border-color: var(--pcc-line); }
+.pcc-main .input:is(.pcc-work-heading,.pcc-work-notes):focus { border-color: var(--theme-accent); }
+
+.pcc-review-writing { min-height: 360px; resize: none; overflow: hidden; }
+.pcc-review-week-header { position: sticky; top: 0; z-index: 5; background: var(--theme-surface); padding-block: 12px; border-bottom: 1px solid var(--pcc-divider); }
+.pcc-review-week-header > button { flex-shrink: 0; }
+.pcc-review-reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 180ms ease-out; }
+.pcc-review-reveal[data-expanded="true"] { grid-template-rows: 1fr; }
+.pcc-review-reveal-inner { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) { .pcc-review-reveal { transition: none; } }
+
+/* Floating phone dock and the gesture-area background are independent surfaces. */
+@media (max-width: 767px) {
+ html { background: var(--background); scroll-padding-bottom: calc(110px + var(--pcc-keyboard-offset, 0px)); }
+ body { background: var(--background); }
+ .pcc-shell::after { content: ""; position: fixed; z-index: 29; inset: auto 0 0; height: env(safe-area-inset-bottom, 0px); background: var(--background); pointer-events: none; }
+ .pcc-phone-dock { left: 50%; right: auto; width: min(calc(100% - 24px),460px); bottom: calc(10px + env(safe-area-inset-bottom, 0px) + var(--pcc-keyboard-offset, 0px)); transform: translateX(-50%); border: 1px solid var(--pcc-line); border-radius: 20px; padding: 6px; }
+ .pcc-main { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+ .pcc-main :is(input,textarea,[contenteditable="true"]) { scroll-margin-block: 100px; }
+ .pcc-shell[data-keyboard-open="true"] .pcc-phone-dock { bottom: calc(6px + var(--pcc-keyboard-offset, 0px)); }
+ .pcc-shell[data-keyboard-open="true"] .pcc-main { padding-bottom: calc(110px + var(--pcc-keyboard-offset, 0px)); }
+}
+
+.pcc-listening { display: grid; gap: 32px; align-items: start; }
+.pcc-listening-song { display: flex; gap: 16px; justify-content: space-between; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--pcc-divider); }
+.pcc-listening-song:last-child { border-bottom: 0; }
+.pcc-listening-song a { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.pcc-listening-song a:hover { text-decoration: underline; }
+.pcc-listening-song > span { flex-shrink: 0; max-width: 110px; text-align: right; }
+@media (min-width: 1000px) { .pcc-listening { grid-template-columns: repeat(2,minmax(0,1fr)); } }

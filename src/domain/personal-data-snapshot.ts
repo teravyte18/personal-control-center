@@ -1,3 +1,4 @@
+import { isWorkPriority, normalizeWorkPriority } from "./work-priority.ts";
 import {
   defaultExpenseSettings,
   emptyExpenseReconciliation,
@@ -229,6 +230,7 @@ function normalizeAction(value: unknown): ProjectAction | null {
     id: value.id,
     title,
     targetDate: value.targetDate,
+    priority: normalizeWorkPriority(value.priority),
     details: details || undefined,
     openedAt: value.openedAt,
     updatedAt: value.updatedAt,
@@ -244,6 +246,10 @@ function normalizeUpdates(value: unknown): ItemUpdates | null {
   if (!isRecord(value)) return null;
   const updates: ItemUpdates = {};
 
+  if ("priority" in value) {
+    if (!isWorkPriority(value.priority)) return null;
+    updates.priority = value.priority;
+  }
   if ("title" in value) {
     if (typeof value.title !== "string" || !value.title.trim()) return null;
     updates.title = value.title;
@@ -287,7 +293,9 @@ function normalizeProjectActionUpdates(value: unknown): ProjectActionUpdates | n
     || !isDateOnlyOrEmpty(value.targetDate)) return null;
   if (value.details !== undefined && typeof value.details !== "string") return null;
   if (value.rescheduleNote !== undefined && typeof value.rescheduleNote !== "string") return null;
+  if ("priority" in value && !isWorkPriority(value.priority)) return null;
   return {
+    ...("priority" in value ? { priority: value.priority as import("./work-priority").WorkPriority } : {}),
     title: value.title,
     targetDate: value.targetDate,
     details: typeof value.details === "string" ? value.details : undefined,

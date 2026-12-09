@@ -153,7 +153,7 @@ The variable font is served locally from `public/fonts/dm-sans.ttf`, with swap l
 
 ## Layout
 
-Phone is the base layout below (768px): a compact Home / All Spaces header with a distinct surface, one working column and a fixed single-row dock. The five-item dock preserves four configurable pins with Capture centred between them. All Spaces is in the top-right header; Account remains accessible from that directory. Header and dock account for safe-area insets. When a focused editing control and the visual viewport indicate a software keyboard, the dock hides until the keyboard is dismissed. Main content includes bottom clearance for the dock, and editors reserve clearance for their fixed action bar.
+Phone is the base layout below (768px): a compact Home / All Spaces header with a distinct surface, one working column and a floating single-row dock. The five-item dock preserves four configurable pins with Capture centred between them. All Spaces is in the top-right header; Account remains accessible from that directory. Header and dock account for safe-area insets. When a focused editing control and the visual viewport indicate a software keyboard, the dock stays visible above it. The gesture-area background uses the page theme independently of the floating dock. Main content includes bottom clearance for the dock, and editors reserve clearance for their fixed action bar.
 
 From (768px), phone navigation disappears and a labelled rail occupies (112px). The workspace offsets by that width, with (32px) top and (24px) horizontal padding. Context layouts become two columns where implemented: tasks, notes, Week, food, review, music and Capture. Projects switch from one selected focus to ownership rows with associated actions.
 
@@ -196,6 +196,13 @@ Record rows use compact title and metadata roles, wrap long text and gain a quie
 Private cover artwork is content, not decoration. Portrait covers preserve (2:3), landscape artwork (4:3), with contained images and small clipped corners. Missing images show an explicit text fallback; failed requests show “Image unavailable”; image loading exposes a busy state. Captions remain visible and wrap. The desktop selected detail supports inspection and a clear Open details action; smaller widths open the editor directly.
 
 ### Editors / Dialogs
+
+Tasks and project actions use an in-flow note-like editor with one editable
+heading, notes, a compact wrapping property row and explicit Save changes.
+Heading/notes borders appear on hover or focus; property controls stay visible.
+Project detail is a normal shell page so the rail remains usable; its action list
+sits beside the selected editor on desktop and stacks on phone, with Done collapsed.
+The remaining overlay editors follow the dialog rules below.
 
 Editors occupy the available working area and keep Cancel / Save in the fixed lower action bar, including safe-area clearance. On wider screens overlays begin after the rail. Existing dialog focus handling makes background branches inert, cycles Tab within visible controls and restores focus to the launcher. Preserve role, accessible naming, modal state, Escape handling and body scroll locking where the editor implements them. Do not replace these behaviors with a purely visual overlay.
 

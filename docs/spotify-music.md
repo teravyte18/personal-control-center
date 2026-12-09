@@ -201,3 +201,22 @@ docker compose --profile funnel config --quiet
 ```
 
 Acceptance: user A cannot read/mutate user B's history or tokens; no raw export appears in Git; repeated imports/polls never duplicate exact event keys; the worker remains disabled unless its token is configured; disconnect never deletes music history.
+
+
+## Listening and Rediscover
+
+Music opens on **Listening**. The first list shows the most played songs in the
+last 30 days. **Rediscover** suggests familiar tracks with at least five qualified
+recorded plays and no recorded play for at least 180 days. A qualified historical
+play lasts at least 30 seconds; API plays without a duration remain approximate.
+Any newer recorded play prevents a track from being treated as forgotten, even
+if that newer event is short. Sparse imports can affect these picks.
+
+These are deterministic, read-only derivations of the existing per-user listening
+archive. No AI, mood inference, playlist mutation or new sync behavior is involved.
+The authenticated uncached `GET /api/music/listening` route derives the user from
+the session and scopes both play queries and track joins by that user.
+
+The existing Month / Year / All time insights remain under **History**. Archive
+preferences and syncing stay under **Archive** and Account respectively. Surprise
+me remains available as an optional control beneath Rediscover.

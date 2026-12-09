@@ -49,7 +49,7 @@ export type BookItem = {
   details: BookDetails;
 };
 
-export type BookShelfId = "all" | "owned" | "reading" | "up-next" | "owned-unread" | "wishlist" | "finished" | "paused";
+export type BookShelfId = "library" | "all" | "owned" | "reading" | "up-next" | "owned-unread" | "wishlist" | "finished" | "paused";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -189,6 +189,8 @@ export function bookMatchesShelf(book: BookItem, shelf: BookShelfId) {
   switch (shelf) {
     case "all":
       return details.ownership !== "wishlist";
+    case "library":
+      return details.ownership === "owned" || details.ownership === "borrowed";
     case "owned":
       return details.ownership === "owned";
     case "reading":
@@ -220,7 +222,7 @@ export function sortBooksForShelf(books: readonly BookItem[], shelf: BookShelfId
         }
         if (leftOrdered !== rightOrdered) return leftOrdered ? -1 : 1;
       }
-      if (shelf === "owned") {
+      if (shelf === "owned" || shelf === "library") {
         const leftScore = getBookScore(left.details);
         const rightScore = getBookScore(right.details);
         if (leftScore !== undefined && rightScore !== undefined && leftScore !== rightScore) {

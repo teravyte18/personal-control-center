@@ -44,7 +44,7 @@ Current rules:
 
 - Keep Capture and four configurable working-space pins, preserving saved device preferences.
 - Place the visible, labelled All Spaces link in the top-right phone header, replacing the direct Account link. Account remains in All Spaces.
-- Hide the dock when viewport geometry indicates a software keyboard during editing; restore it on dismissal.
+- Keep the floating dock visible while editing. Use viewport geometry to keep it above an overlaid software keyboard, and reserve content clearance. Validate actual keyboard and system-bar behavior on an installed Android device.
 - Keep Home explicit in the compact header and desktop brand link. Capture stays in the middle of the five-item phone dock.
 - All Spaces opens the complete existing directory and must remain as discoverable as other dock controls.
 - A gesture may be added as a secondary shortcut, but Spaces must never depend on a hidden gesture.

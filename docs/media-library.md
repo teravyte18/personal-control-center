@@ -155,3 +155,23 @@ Only after real use demonstrates value, consider:
 ## P2 presentation follow-up
 
 Movie and Series cards open their full editor directly on phone and desktop. The duplicate desktop preview panel is removed; record fields and poster handling are unchanged.
+
+
+## Shared browsing controls
+
+Books, Movies and Series share the same search/shelf control placement, list/grid
+switch and sort control. The layout preference is per browser and carries across
+Library tabs; medium-specific filters, Wishlist and progress remain separate.
+Books retain Up next ordering. Movies retain Watched on. Series keeps Watching
+as its default view and season/episode resume fields.
+
+## Games sketch — deferred
+
+A fourth **Games** tab could reuse section navigation, search, list/grid,
+ratings, artwork and the shared sort control. Its record would need its own
+Playing / Finished / Paused / Wishlist states, optional platform, and a freeform
+resume note. Those differ from Series season/episode and Movies Watched on;
+adding Games by relabeling those fields would make progress misleading. This
+pass therefore sketches the tab without adding a partial game schema or any
+historical backfill requirement. A later implementation can reuse browsing
+components while giving Games a small, explicit progress model.
